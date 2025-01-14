@@ -11,7 +11,7 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return const ASiteTemplate(
       desktop: DashboardDesktopScreen(),
-      tablet: DashboardTableScreen(),
+      tablet: DashboardTabletScreen(),
       mobile: DashboardMobileScreen(),
     );
   }
