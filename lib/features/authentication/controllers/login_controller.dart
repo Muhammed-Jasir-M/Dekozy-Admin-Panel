@@ -94,10 +94,7 @@ class LoginController extends GetxController {
   Future<void> registerAdmin() async {
     try {
       // Start Loading
-      AFullScreenLoader.openLoadingDialog(
-        'Registering Admin Account',
-        AImages.docerAnimation,
-      );
+      AFullScreenLoader.openLoadingDialog('Registering Admin Account',AImages.docerAnimation,);
 
       // Check internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();
