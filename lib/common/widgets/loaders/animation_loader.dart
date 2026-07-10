@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
@@ -36,15 +37,25 @@ class AAnimationLoaderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loaderHeight = height ?? MediaQuery.of(context).size.height * 0.5;
+    final loaderWidth = width ?? loaderHeight;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Lottie.asset(
-            animation,
-            height: height ?? MediaQuery.of(context).size.height * 0.5,
-            width: width,
-          ), // Display Lottie animation
+          SizedBox(
+            height: loaderHeight,
+            width: loaderWidth,
+            child: kIsWeb
+                ? const Center(child: CircularProgressIndicator())
+                : Lottie.asset(
+                    animation,
+                    height: loaderHeight,
+                    width: loaderWidth,
+                  ),
+          ),
           const SizedBox(height: ASizes.defaultSpace),
           Text(
             text,
