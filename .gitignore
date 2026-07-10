@@ -47,13 +47,18 @@ app.*.map.json
 **/.dart_tool/
 /android/.gradle/
 /android/key.properties
-# android/app/google-services.json
-# ios/Runner/GoogleService-Info.plist
 **/.flutter-plugins
 **/.flutter-plugins-dependencies
 
 # Environment Config files
 .env
+.env.*
+!.env.example
+
+# Firebase / platform config
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
 
 # Generated Plugin Files
 **/generated_plugin_registrant.*
