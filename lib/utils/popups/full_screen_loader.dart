@@ -14,9 +14,11 @@ class AFullScreenLoader {
   ///   - text: The text to be displayed in the loading dialog.
   ///   - animation: The Lottie animation to be shown.
   static void openLoadingDialog(String text, String animation) {
+    final overlayContext = Get.overlayContext;
+    if (overlayContext == null) return;
+
     showDialog(
-      context:
-          Get.overlayContext!, // Use Get.overlayContext for overlay dialogs
+      context: overlayContext,
       barrierDismissible:
           false, // The dialog can't be dismissed by tapping outside it
       builder: (_) => PopScope(
@@ -52,9 +54,13 @@ class AFullScreenLoader {
   }
 
   /// Stop the currently open loading dialog.
-  /// This method doesn't return anything.
-  static stopLoading() {
-    Navigator.of(Get.overlayContext!)
-        .pop(); // Close the dialog using the Navigator
+  static void stopLoading() {
+    final overlayContext = Get.overlayContext;
+    if (overlayContext == null) return;
+
+    final navigator = Navigator.of(overlayContext);
+    if (navigator.canPop()) {
+      navigator.pop();
+    }
   }
 }
