@@ -1,59 +1,37 @@
 # Dekozy Admin Panel
 
-Dekozy Admin Panel in Flutter Web with Firebase.
-
-This is an e-commerce web app admin panel built using Flutter Web and Firebase. It provides a robust platform for managing your e-commerce store with several features, including:
+Admin panel for the Dekozy e-commerce store built with Flutter Web, Firebase, and Cloudinary.
 
 ## Features
 
-- Product management
-- Order tracking
-- User management
-- Analytics and reporting
-- Real-time updates
-- Cloning functionality for easy duplication of data or configurations
+- Product & 3D/AR catalog management
+- Order tracking and status updates
+- Brand, category, and banner management
+- Customer records and store settings
 
-## Getting Started
+## Screenshots
 
-To clone and run this application, follow these steps:
+### Sign In
+Two-column administrator login with password recovery.
 
-### Prerequisites
+![Sign In](assets/screenshots/login.png)
 
-- Flutter SDK installed ([Install Flutter](https://docs.flutter.dev/get-started/install))
-- Firebase project setup ([Firebase Console](https://console.firebase.google.com/))
-- Cloudinary account ([Cloudinary](https://cloudinary.com/))
+### Dashboard
+Revenue metrics, weekly sales chart, order status breakdown, and recent orders.
 
-### Cloning the Repository
+![Dashboard](assets/screenshots/dashboard.png)
 
-```bash
-git clone https://github.com/Muhammed-Jasir-M/Dekozy-Admin-Panel.git
-cd Dekozy-Admin-Panel
-```
+### Products
+Catalog management with search, sorting, and quick actions.
 
-### Running the App
+![Products](assets/screenshots/products.png)
 
-1. Configure Firebase:
+### Orders
+Order list with item counts, status badges, and totals.
 
-   - Add your Firebase project configuration in the `firebase_options.dart` file.
+![Orders](assets/screenshots/orders.png)
 
-2. Configure Cloudinary:
+### Profile
+Administrator profile details and avatar management.
 
-   - Add your Cloudinary API credentials in the appropriate configuration file.
-
-3. Install dependencies:
-
-   ```bash
-   flutter pub get
-   ```
-
-4. Run the app:
-
-   ```bash
-   flutter run
-   ```
-
-## Resources
-
-- [Flutter Documentation](https://docs.flutter.dev/)
-- [Firebase Documentation](https://firebase.google.com/docs)
-- [Cloudinary Documentation](https://cloudinary.com/documentation)
+![Profile](assets/screenshots/profile.png)
