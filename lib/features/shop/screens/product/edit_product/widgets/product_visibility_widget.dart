@@ -23,21 +23,13 @@ class ProductVisibilityWidget extends StatelessWidget {
 
           // Radio buttons for Product Visibility
           Obx(
-            () => RadioGroup<ProductVisibility>(
-              groupValue: controller.productVisibility.value,
-              onChanged: (value) {
-                if (value != null) {
-                  controller.productVisibility.value = value;
-                }
-              },
-              child: Column(
-                children: [
-                  _buildVisibilityRadioButton(
-                      ProductVisibility.published, 'Published'),
-                  _buildVisibilityRadioButton(
-                      ProductVisibility.hidden, 'Hidden'),
-                ],
-              ),
+            () => Column(
+              children: [
+                _buildVisibilityRadioButton(
+                    ProductVisibility.published, 'Published', controller),
+                _buildVisibilityRadioButton(
+                    ProductVisibility.hidden, 'Hidden', controller),
+              ],
             ),
           )
         ],
@@ -45,11 +37,31 @@ class ProductVisibilityWidget extends StatelessWidget {
     );
   }
 
-  // Helper method to build a radio button for product visibility
-  Widget _buildVisibilityRadioButton(ProductVisibility value, String label) {
-    return RadioListTile<ProductVisibility>(
-      value: value,
-      title: Text(label),
+  // Helper method to build a radio option compatible with all Flutter versions
+  Widget _buildVisibilityRadioButton(ProductVisibility value, String label,
+      EditProductController controller) {
+    final isSelected = controller.productVisibility.value == value;
+    return InkWell(
+      borderRadius: BorderRadius.circular(8),
+      onTap: () => controller.productVisibility.value = value,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        child: Row(
+          children: [
+            Icon(
+              isSelected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off,
+              size: 20,
+              color: isSelected
+                  ? Theme.of(Get.context!).primaryColor
+                  : Colors.grey,
+            ),
+            const SizedBox(width: 12),
+            Text(label),
+          ],
+        ),
+      ),
     );
   }
 }
