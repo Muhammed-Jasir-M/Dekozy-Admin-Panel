@@ -93,7 +93,8 @@ class _EditCategoryFormState extends State<EditCategoryForm> {
                       labelText: 'Parent Category',
                       prefixIcon: Icon(Iconsax.bezier),
                     ),
-                    initialValue: currentParent,
+                    // ignore: deprecated_member_use
+                    value: currentParent,
                     onChanged: (newValue) => editController.selectedParent.value =
                         newValue ?? CategoryModel.empty(),
                     items: [

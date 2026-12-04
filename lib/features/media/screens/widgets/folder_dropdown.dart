@@ -18,7 +18,8 @@ class MediaFolderDropdown extends StatelessWidget {
         child: DropdownButtonFormField<MediaCategory>(
           key: ValueKey(controller.selectedPath.value),
           isExpanded: false,
-          initialValue: controller.selectedPath.value,
+          // ignore: deprecated_member_use
+          value: controller.selectedPath.value,
           items: MediaCategory.values
               .map(
                 (category) => DropdownMenuItem(
