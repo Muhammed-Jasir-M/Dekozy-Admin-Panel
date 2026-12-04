@@ -17,94 +17,99 @@ class CreateBrandForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(CreateBrandController());
+    final categoryController = Get.put(CategoryController());
 
-    return ARoundedContainer(
-      width: 500,
-      padding: const EdgeInsets.all(ASizes.defaultSpace),
-      child: Form(
-        key: controller.formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Heading
-            const SizedBox(height: ASizes.sm),
-            Text('Create New Brand',
-                style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: ASizes.spaceBtwSections),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 500),
+      child: ARoundedContainer(
+        width: double.infinity,
+        padding: const EdgeInsets.all(ASizes.defaultSpace),
+        child: Form(
+          key: controller.formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Heading
+              const SizedBox(height: ASizes.sm),
+              Text('Create New Brand',
+                  style: Theme.of(context).textTheme.headlineMedium),
+              const SizedBox(height: ASizes.spaceBtwSections),
 
-            // Name Text Field
-            TextFormField(
-              controller: controller.name,
-              validator: (value) => AValidator.validateEmptyText('Name', value),
-              decoration: const InputDecoration(
-                labelText: 'Brand Name',
-                prefixIcon: Icon(Iconsax.box),
+              // Name Text Field
+              TextFormField(
+                controller: controller.name,
+                validator: (value) =>
+                    AValidator.validateEmptyText('Name', value),
+                decoration: const InputDecoration(
+                  labelText: 'Brand Name',
+                  prefixIcon: Icon(Iconsax.box),
+                ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields),
+              const SizedBox(height: ASizes.spaceBtwInputFields),
 
-            // Categories
-            Text('Select Categories',
-                style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: ASizes.spaceBtwInputFields / 2),
-            Obx(
-              () => Wrap(
-                spacing: ASizes.sm,
-                children: CategoryController.instance.allItems
-                    .map(
-                      (category) => Padding(
-                        padding: const EdgeInsets.only(bottom: ASizes.sm),
-                        child: AChoiceChip(
-                          text: category.name,
-                          selected:
-                              controller.selectedCategories.contains(category),
-                          onSelected: (value) =>
-                              controller.toggleSelection(category),
+              // Categories
+              Text('Select Categories',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: ASizes.spaceBtwInputFields / 2),
+              Obx(
+                () => Wrap(
+                  spacing: ASizes.sm,
+                  children: categoryController.allItems
+                      .map(
+                        (category) => Padding(
+                          padding: const EdgeInsets.only(bottom: ASizes.sm),
+                          child: AChoiceChip(
+                            text: category.name,
+                            selected: controller.selectedCategories
+                                .any((c) => c.id == category.id),
+                            onSelected: (value) =>
+                                controller.toggleSelection(category),
+                          ),
                         ),
-                      ),
-                    )
-                    .toList(),
+                      )
+                      .toList(),
+                ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields * 2),
+              const SizedBox(height: ASizes.spaceBtwInputFields * 2),
 
-            // Image Uploader
-            Obx(
-              () => AImageUploader(
-                width: 80,
-                height: 80,
-                image: controller.imageURL.value.isNotEmpty
-                    ? controller.imageURL.value
-                    : AImages.defaultImage,
-                imageType: controller.imageURL.value.isNotEmpty
-                    ? ImageType.network
-                    : ImageType.asset,
-                onIconButtonPressed: () => controller.pickImage(),
+              // Image Uploader
+              Obx(
+                () => AImageUploader(
+                  width: 80,
+                  height: 80,
+                  image: controller.imageURL.value.isNotEmpty
+                      ? controller.imageURL.value
+                      : AImages.defaultImage,
+                  imageType: controller.imageURL.value.isNotEmpty
+                      ? ImageType.network
+                      : ImageType.asset,
+                  onIconButtonPressed: () => controller.pickImage(),
+                ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields),
+              const SizedBox(height: ASizes.spaceBtwInputFields),
 
-            // Checkbox
-            Obx(
-              () => CheckboxMenuButton(
-                value: controller.isFeatured.value,
-                onChanged: (value) =>
-                    controller.isFeatured.value = value ?? false,
-                child: const Text('Featured'),
+              // Checkbox
+              Obx(
+                () => CheckboxMenuButton(
+                  value: controller.isFeatured.value,
+                  onChanged: (value) =>
+                      controller.isFeatured.value = value ?? false,
+                  child: const Text('Featured'),
+                ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields * 2),
+              const SizedBox(height: ASizes.spaceBtwInputFields * 2),
 
-            // Create Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => controller.createBrand(),
-                child: Text('Create'),
+              // Create Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => controller.createBrand(),
+                  child: const Text('Create'),
+                ),
               ),
-            ),
-            SizedBox(height: ASizes.spaceBtwInputFields * 2),
-          ],
+              const SizedBox(height: ASizes.spaceBtwInputFields * 2),
+            ],
+          ),
         ),
       ),
     );

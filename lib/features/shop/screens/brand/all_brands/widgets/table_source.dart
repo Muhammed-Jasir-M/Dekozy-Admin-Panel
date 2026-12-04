@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../../../../utils/constants/colors.dart';
+import '../../../../../../utils/constants/image_strings.dart';
 import '../../../../../../utils/constants/sizes.dart';
 
 class BrandRows extends DataTableSource {
@@ -19,33 +20,49 @@ class BrandRows extends DataTableSource {
     final brand = controller.filteredItems[index];
 
     return DataRow2(
-      selected: controller.selectedRows[index],
-      onSelectChanged: (value) =>
-          controller.selectedRows[index] = value ?? false,
+      selected: index < controller.selectedRows.length
+          ? controller.selectedRows[index]
+          : false,
+      onSelectChanged: (value) {
+        if (index < controller.selectedRows.length) {
+          controller.selectedRows[index] = value ?? false;
+        }
+      },
       onTap: () => Get.toNamed(ARoutes.editBrand, arguments: brand),
       cells: [
         DataCell(
           Row(
             children: [
-              ARoundedImage(
-                width: 50,
-                height: 50,
-                padding: ASizes.sm,
-                image: brand.image,
-                imageType: ImageType.network,
-                borderRadius: ASizes.borderRadiusMd,
-                backgroundColor: AColors.primaryBackground,
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AColors.borderPrimary),
+                ),
+                child: ARoundedImage(
+                  width: 42,
+                  height: 42,
+                  padding: 4,
+                  image:
+                      brand.image.isNotEmpty ? brand.image : AImages.defaultImage,
+                  imageType: brand.image.isNotEmpty
+                      ? ImageType.network
+                      : ImageType.asset,
+                  borderRadius: 7,
+                  backgroundColor: AColors.lightGrey,
+                ),
               ),
-              const SizedBox(width: ASizes.spaceBtwItems),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   brand.name,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(Get.context!)
-                      .textTheme
-                      .bodyLarge!
-                      .apply(color: AColors.primary),
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: AColors.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -57,22 +74,31 @@ class BrandRows extends DataTableSource {
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical,
               child: Wrap(
-                spacing: ASizes.xs,
+                spacing: 6,
+                runSpacing: 4,
                 direction: ADeviceUtils.isMobileScreen(Get.context!)
                     ? Axis.vertical
                     : Axis.horizontal,
                 children: brand.brandCategories != null
                     ? brand.brandCategories!
                         .map(
-                          (e) => Padding(
-                            padding: EdgeInsets.only(
-                              bottom: ADeviceUtils.isMobileScreen(Get.context!)
-                                  ? 0
-                                  : ASizes.xs,
+                          (e) => Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                            child: Chip(
-                              label: Text(e.name),
-                              padding: EdgeInsets.all(ASizes.xs),
+                            decoration: BoxDecoration(
+                              color: AColors.softGrey,
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: AColors.borderPrimary),
+                            ),
+                            child: Text(
+                              e.name,
+                              style: const TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 12,
+                                color: AColors.textSecondary,
+                              ),
                             ),
                           ),
                         )
@@ -84,15 +110,15 @@ class BrandRows extends DataTableSource {
         ),
         DataCell(
           brand.isFeatured
-              ? const Icon(Iconsax.heart, color: AColors.primary)
-              : const Icon(Iconsax.heart, color: AColors.grey),
+              ? const Icon(Iconsax.heart, size: 18, color: AColors.primary)
+              : const Icon(Iconsax.heart, size: 18, color: AColors.darkGrey),
         ),
-        DataCell(Text(brand.createdAt != null ? brand.formattedDate : '')),
+        DataCell(Text(brand.createdAt != null ? brand.formattedDate : '—')),
         DataCell(
           ATableActionButtons(
             onEditPressed: () =>
                 Get.toNamed(ARoutes.editBrand, arguments: brand),
-            onDeletePressed: () => controller.confrimAndDeleteItem(brand),
+            onDeletePressed: () => controller.confirmAndDeleteItem(brand),
           ),
         ),
       ],

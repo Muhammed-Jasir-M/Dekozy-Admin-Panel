@@ -1,7 +1,6 @@
 import 'package:aura_kart_admin_panel/common/widgets/breadcrumbs/breadcrumb_with_heading.dart';
-import 'package:aura_kart_admin_panel/features/personalisation/screens/profile/widgets/profile_form.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/screens/profile/widgets/image_meta.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
+import 'package:aura_kart_admin_panel/features/personalisation/screens/profile/widgets/profile_form.dart';
 import 'package:flutter/material.dart';
 
 class ProfileDesktopScreen extends StatelessWidget {
@@ -9,32 +8,26 @@ class ProfileDesktopScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(ASizes.defaultSpace),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Breadcrumbs
-              ABreadcrumbsWithHeading(
-                  heading: 'Profile', breadcrumbItems: ['Profile']),
-              SizedBox(height: ASizes.spaceBtwSections),
-
-              // Body
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Profile Pic & Meta
-                  Expanded(child: ImageAndMeta()),
-                  SizedBox(width: ASizes.spaceBtwSections),
-
-                  // Form
-                  Expanded(flex: 2, child: ProfileForm()),
-                ],
-              )
-            ],
-          ),
+        padding: EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ABreadcrumbsWithHeading(
+              heading: 'Profile',
+              breadcrumbItems: ['Profile'],
+            ),
+            SizedBox(height: 20),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 280, child: ImageAndMeta()),
+                SizedBox(width: 20),
+                Expanded(child: ProfileForm()),
+              ],
+            ),
+          ],
         ),
       ),
     );

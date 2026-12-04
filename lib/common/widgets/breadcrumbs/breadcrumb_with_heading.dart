@@ -11,6 +11,7 @@ class ABreadcrumbsWithHeading extends StatelessWidget {
     required this.heading,
     required this.breadcrumbItems,
     this.returnToPreviousScreen = false,
+    this.rightSideWidget,
   });
 
   // The Heading for the page
@@ -21,6 +22,9 @@ class ABreadcrumbsWithHeading extends StatelessWidget {
 
   // Flag indicating whether to include a button to return to the previous screen
   final bool returnToPreviousScreen;
+
+  // Optional trailing widget aligned with the page heading
+  final Widget? rightSideWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,12 @@ class ABreadcrumbsWithHeading extends StatelessWidget {
               ),
             if (returnToPreviousScreen)
               const SizedBox(width: ASizes.spaceBtwItems),
-            APageHeading(heading: heading),
+            Expanded(
+              child: APageHeading(
+                heading: heading,
+                rightSideWidget: rightSideWidget,
+              ),
+            ),
           ],
         )
       ],

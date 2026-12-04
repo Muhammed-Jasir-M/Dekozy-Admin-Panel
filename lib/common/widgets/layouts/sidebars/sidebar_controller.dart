@@ -1,32 +1,49 @@
-import 'package:aura_kart_admin_panel/utils/device/device_utility.dart';
+import 'package:aura_kart_admin_panel/routes/routes.dart';
+import 'package:aura_kart_admin_panel/utils/popups/loaders.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
- 
+
 import '../../../../data/repositories/authentication/authentication_repository.dart';
 
 class SidebarController extends GetxController {
-  final activeItem = ''.obs;
+  final activeItem = ARoutes.dashboard.obs;
   final hoverItem = ''.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    final current = Get.currentRoute;
+    if (ARoutes.sidebarMenuItems.contains(current)) {
+      activeItem.value = current;
+    }
+  }
 
   void changeActiveItems(String route) => activeItem.value = route;
 
   void changeHoverItems(String route) {
-    if (!isActive(route)) hoverItem.value = route;
+    hoverItem.value = isActive(route) ? '' : route;
   }
 
   bool isActive(String route) => activeItem.value == route;
   bool isHovering(String route) => hoverItem.value == route;
 
-  void menuOnTap(String route) async {
+  Future<void> menuOnTap(String route, [BuildContext? context]) async {
+    if (context != null) {
+      Scaffold.maybeOf(context)?.closeDrawer();
+    }
+
+    if (route == 'logout') {
+      try {
+        await AuthenticationRepository.instance.logout();
+      } catch (e) {
+        ALoaders.errorSnackBar(title: 'Logout Failed', message: e.toString());
+      }
+      return;
+    }
+
     if (!isActive(route)) {
       changeActiveItems(route);
-
-      if (ADeviceUtils.isMobileScreen(Get.context!)) Get.back();
-
-      if (route == 'logout') {
-        await AuthenticationRepository.instance.logout();
-      } else {
-        Get.toNamed(route);
-      }
+      Get.toNamed(route);
     }
   }
 }

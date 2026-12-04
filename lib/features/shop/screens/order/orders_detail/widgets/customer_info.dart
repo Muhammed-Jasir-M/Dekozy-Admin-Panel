@@ -1,24 +1,51 @@
 import 'package:aura_kart_admin_panel/common/widgets/containers/rounded_container.dart';
-import 'package:aura_kart_admin_panel/common/widgets/images/rounded_image.dart';
+import 'package:aura_kart_admin_panel/common/widgets/images/user_avatar.dart';
 import 'package:aura_kart_admin_panel/features/shop/controllers/order/order_detail_controller.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/order_model.dart';
-import 'package:aura_kart_admin_panel/utils/constants/colors.dart';
-import 'package:aura_kart_admin_panel/utils/constants/enums.dart';
-import 'package:aura_kart_admin_panel/utils/constants/image_strings.dart';
 import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class OrderCustomer extends StatelessWidget {
+class OrderCustomer extends StatefulWidget {
   const OrderCustomer({super.key, required this.order});
 
   final OrderModel order;
 
   @override
-  Widget build(BuildContext context) {
-    final controller = Get.put(OrderDetailController());
-    controller.order.value = order;
+  State<OrderCustomer> createState() => _OrderCustomerState();
+}
+
+class _OrderCustomerState extends State<OrderCustomer> {
+  late final OrderDetailController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.put(OrderDetailController());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadCustomer());
+  }
+
+  @override
+  void didUpdateWidget(covariant OrderCustomer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.order.docId != widget.order.docId ||
+        oldWidget.order.userId != widget.order.userId) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadCustomer());
+    }
+  }
+
+  void _loadCustomer() {
+    if (!mounted) return;
+    controller.order.value = widget.order;
     controller.getCustomerOfCurrentOrder();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final order = widget.order;
+    final billingAddress = order.billingAddressSameAsShipping
+        ? order.shippingAddress
+        : order.billingAddress;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,17 +63,15 @@ class OrderCustomer extends StatelessWidget {
                 () {
                   return Row(
                     children: [
-                      ARoundedImage(
-                        padding: 0,
-                        backgroundColor: AColors.primaryBackground,
-                        image:
-                            controller.customer.value.profilePicture.isNotEmpty
-                                ? controller.customer.value.profilePicture
-                                : AImages.user,
-                        imageType:
-                            controller.customer.value.profilePicture.isNotEmpty
-                                ? ImageType.network
-                                : ImageType.asset,
+                      AUserAvatar(
+                        size: 52,
+                        fontSize: 17,
+                        imageUrl: controller.customer.value.profilePicture,
+                        name: controller.customer.value.fullName
+                                .trim()
+                                .isNotEmpty
+                            ? controller.customer.value.fullName
+                            : controller.customer.value.email,
                       ),
                       const SizedBox(width: ASizes.spaceBtwItems),
                       Expanded(
@@ -160,16 +185,12 @@ class OrderCustomer extends StatelessWidget {
                 ),
                 SizedBox(height: ASizes.spaceBtwSections),
                 Text(
-                  order.billingAddressSameAsShipping
-                      ? order.shippingAddress!.name
-                      : order.billingAddress!.name,
+                  billingAddress?.name ?? '',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 SizedBox(height: ASizes.spaceBtwItems / 2),
                 Text(
-                  order.billingAddressSameAsShipping
-                      ? order.shippingAddress!.toString()
-                      : order.billingAddress!.toString(),
+                  billingAddress?.toString() ?? '',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ],

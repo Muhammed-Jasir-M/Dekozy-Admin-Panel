@@ -14,6 +14,18 @@ class OrderTransaction extends StatelessWidget {
 
   final OrderModel order;
 
+  String _paymentIcon(String method) {
+    final lower = method.toLowerCase();
+    if (lower.contains('google')) return AImages.googlePay;
+    if (lower.contains('apple')) return AImages.applePay;
+    if (lower.contains('visa')) return AImages.visa;
+    if (lower.contains('master')) return AImages.masterCard;
+    if (lower.contains('paytm')) return AImages.paytm;
+    if (lower.contains('paystack')) return AImages.paystack;
+    if (lower.contains('card')) return AImages.creditCard;
+    return AImages.paypal;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ARoundedContainer(
@@ -31,15 +43,15 @@ class OrderTransaction extends StatelessWidget {
                 child: Row(
                   children: [
                     ARoundedImage(
-                        imageType: ImageType.asset, image: AImages.paypal),
+                        imageType: ImageType.asset,
+                        image: _paymentIcon(order.paymentMethod)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Payment via ${order.paymentMethod.capitalize}',
                               style: Theme.of(context).textTheme.titleLarge),
-                          // Adjust your Payment Method Fee if any
-                          Text('${order.paymentMethod.capitalize} fee \u{20B9}25',
+                          Text('${order.paymentMethod.capitalize} transaction',
                               style: Theme.of(context).textTheme.labelMedium),
                         ],
                       ),
@@ -53,7 +65,7 @@ class OrderTransaction extends StatelessWidget {
                   children: [
                     Text('Date',
                         style: Theme.of(context).textTheme.labelMedium),
-                    Text('April 21, 2025',
+                    Text(order.formattedOrderDate,
                         style: Theme.of(context).textTheme.bodyLarge),
                   ],
                 ),
@@ -64,7 +76,7 @@ class OrderTransaction extends StatelessWidget {
                   children: [
                     Text('Total',
                         style: Theme.of(context).textTheme.labelMedium),
-                    Text('₹${order.totalAmount}',
+                    Text('₹${order.totalAmount.toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.bodyLarge),
                   ],
                 ),

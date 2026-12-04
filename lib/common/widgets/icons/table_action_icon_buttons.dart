@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import '../../../utils/constants/colors.dart';
 
-/// Widget for displaying action buttons for table rows
+/// Compact table row action buttons with crisp hover highlights and tooltips.
 class ATableActionButtons extends StatelessWidget {
   const ATableActionButtons({
     super.key,
@@ -14,44 +14,75 @@ class ATableActionButtons extends StatelessWidget {
     this.onDeletePressed,
   });
 
-  /// Flag to determine whether the view button is enabled
   final bool view;
-
-  /// Flag to determine whether the edit button is enabled
   final bool edit;
-
-  /// Flag to determine whether the delete button is enabled
   final bool delete;
-
-  /// Callback function for when the view button is pressed
   final VoidCallback? onViewPressed;
-
-  /// Callback function for when the edit button is pressed
   final VoidCallback? onEditPressed;
-
-  /// Callback function for when the delete button is pressed
   final VoidCallback? onDeletePressed;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         if (view)
-          IconButton(
+          _RowActionButton(
+            tooltip: 'View',
+            icon: Iconsax.eye,
+            iconColor: AColors.textSecondary,
+            hoverColor: AColors.softGrey,
             onPressed: onViewPressed,
-            icon: const Icon(Iconsax.eye, color: AColors.darkerGrey),
           ),
         if (edit)
-          IconButton(
+          _RowActionButton(
+            tooltip: 'Edit',
+            icon: Iconsax.edit_2,
+            iconColor: AColors.primary,
+            hoverColor: AColors.primarySoft,
             onPressed: onEditPressed,
-            icon: const Icon(Iconsax.pen_add, color: AColors.primary),
           ),
         if (delete)
-          IconButton(
+          _RowActionButton(
+            tooltip: 'Delete',
+            icon: Iconsax.trash,
+            iconColor: AColors.error,
+            hoverColor: AColors.error.withValues(alpha: 0.08),
             onPressed: onDeletePressed,
-            icon: const Icon(Iconsax.trash, color: AColors.error),
           ),
       ],
+    );
+  }
+}
+
+class _RowActionButton extends StatelessWidget {
+  const _RowActionButton({
+    required this.tooltip,
+    required this.icon,
+    required this.iconColor,
+    required this.hoverColor,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final Color iconColor;
+  final Color hoverColor;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(6),
+        hoverColor: hoverColor,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Icon(icon, size: 17, color: iconColor),
+        ),
+      ),
     );
   }
 }

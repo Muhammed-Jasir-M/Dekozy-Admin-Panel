@@ -1,13 +1,12 @@
 import 'package:aura_kart_admin_panel/common/widgets/images/circular_image.dart';
 import 'package:aura_kart_admin_panel/common/widgets/layouts/sidebars/menu/menu_item.dart';
+import 'package:aura_kart_admin_panel/features/authentication/screens/widgets/auth_form_widgets.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/controllers/settings_controller.dart';
 import 'package:aura_kart_admin_panel/routes/routes.dart';
 import 'package:aura_kart_admin_panel/utils/constants/colors.dart';
 import 'package:aura_kart_admin_panel/utils/constants/enums.dart';
-import 'package:aura_kart_admin_panel/utils/constants/image_strings.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
+import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 class ASidebar extends StatelessWidget {
@@ -15,67 +14,93 @@ class ASidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settingsController = Get.isRegistered<SettingsController>()
+        ? SettingsController.instance
+        : Get.put(SettingsController());
+
     return Drawer(
-      shape: BeveledRectangleBorder(),
+      shape: const BeveledRectangleBorder(),
+      backgroundColor: AColors.white,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           color: AColors.white,
-          border: Border(right: BorderSide(color: AColors.grey, width: 1)),
+          border: Border(right: BorderSide(color: AColors.borderPrimary)),
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Image
-              Row(
-                children: [
-                  Obx(
-                    () => ACircularImage(
-                      width: 60,
-                      height: 60,
-                      padding: 0,
-                      margin: ASizes.sm,
-                      backgroundColor: Colors.transparent,
-                      imageType: SettingsController
-                              .instance.settings.value.appLogo.isNotEmpty
-                          ? ImageType.network
-                          : ImageType.asset,
-                      image: SettingsController
-                              .instance.settings.value.appLogo.isNotEmpty
-                          ? SettingsController.instance.settings.value.appLogo
-                          : AImages.darkAppLogo,
-                    ),
-                  ),
-                  Expanded(
-                    child: Obx(
-                      () => Text(
-                        SettingsController.instance.settings.value.appName,
-                        style: Theme.of(context).textTheme.headlineLarge,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
+        child: Column(
+          children: [
+            // Compact Top Brand Bar aligned to 64px header height
+            Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AColors.borderPrimary)),
               ),
+              child: Obx(() {
+                final settings = settingsController.settings.value;
+                final hasCustomLogo = settings.appLogo.isNotEmpty;
+                if (hasCustomLogo) {
+                  return Row(
+                    children: [
+                      ACircularImage(
+                        width: 34,
+                        height: 34,
+                        padding: 0,
+                        margin: 0,
+                        backgroundColor: AColors.softGrey,
+                        imageType: ImageType.network,
+                        image: settings.appLogo,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              settings.appName.isNotEmpty
+                                  ? settings.appName
+                                  : 'Dekozy',
+                              style: Theme.of(context).textTheme.titleLarge,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              'Admin Console',
+                              style: Theme.of(context).textTheme.labelSmall,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return const Align(
+                  alignment: Alignment.centerLeft,
+                  child: ADekozyBrandMark(compact: true),
+                );
+              }),
+            ),
 
-              SizedBox(height: ASizes.spaceBtwSections),
-
-              Padding(
-                padding: const EdgeInsets.all(ASizes.md),
+            // Navigation items
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      'MENU',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall!
-                          .apply(letterSpacingDelta: 1.2),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
+                      child: Text(
+                        'Workspace',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: AColors.darkGrey,
+                            ),
+                      ),
                     ),
-
-                    const SizedBox(height: ASizes.sm),
-
-                    // Menu Items
                     const AMenuItem(
                       route: ARoutes.dashboard,
                       icon: Iconsax.status,
@@ -89,7 +114,7 @@ class ASidebar extends StatelessWidget {
                     const AMenuItem(
                       route: ARoutes.categories,
                       icon: Iconsax.category_2,
-                      itemName: 'Catogories',
+                      itemName: 'Categories',
                     ),
                     const AMenuItem(
                       route: ARoutes.brands,
@@ -116,18 +141,16 @@ class ASidebar extends StatelessWidget {
                       icon: Iconsax.box,
                       itemName: 'Orders',
                     ),
-                    const SizedBox(height: ASizes.sm),
-
-                    // Other Menu Items
-                    Text(
-                      'OTHERS',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall!
-                          .apply(letterSpacingDelta: 1.2),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 18, 10, 6),
+                      child: Text(
+                        'Account',
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              fontWeight: FontWeight.w500,
+                              color: AColors.darkGrey,
+                            ),
+                      ),
                     ),
-                    const SizedBox(height: ASizes.sm),
-
                     const AMenuItem(
                       route: ARoutes.profile,
                       icon: Iconsax.user,
@@ -138,17 +161,24 @@ class ASidebar extends StatelessWidget {
                       icon: Iconsax.setting,
                       itemName: 'Settings',
                     ),
-
-                    const AMenuItem(
-                      route: 'logout',
-                      icon: Iconsax.logout,
-                      itemName: 'Logout',
-                    ),
                   ],
                 ),
-              )
-            ],
-          ),
+              ),
+            ),
+
+            // Pinned Logout footer
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: AColors.borderPrimary)),
+              ),
+              child: const AMenuItem(
+                route: 'logout',
+                icon: Iconsax.logout,
+                itemName: 'Log out',
+              ),
+            ),
+          ],
         ),
       ),
     );

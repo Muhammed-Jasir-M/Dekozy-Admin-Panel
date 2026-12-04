@@ -46,10 +46,13 @@ class OrderItems extends StatelessWidget {
                       children: [
                         ARoundedImage(
                           backgroundColor: AColors.primaryBackground,
-                          imageType: item.image != null
-                              ? ImageType.network
-                              : ImageType.asset,
-                          image: item.image ?? AImages.defaultImage,
+                          imageType:
+                              item.image != null && item.image!.isNotEmpty
+                                  ? ImageType.network
+                                  : ImageType.asset,
+                          image: item.image != null && item.image!.isNotEmpty
+                              ? item.image!
+                              : AImages.defaultImage,
                         ),
                         SizedBox(width: ASizes.spaceBtwItems),
                         Expanded(
@@ -62,11 +65,12 @@ class OrderItems extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
                               ),
-                              if (item.selectedVariation != null)
+                              if (item.selectedVariation != null &&
+                                  item.selectedVariation!.isNotEmpty)
                                 Text(
                                   item.selectedVariation!.entries
-                                      .map((e) => ('${e.key} : ${e.value} '))
-                                      .toString(),
+                                      .map((e) => '${e.key} : ${e.value}')
+                                      .join(', '),
                                 ),
                             ],
                           ),
@@ -76,23 +80,26 @@ class OrderItems extends StatelessWidget {
                   ),
                   const SizedBox(width: ASizes.spaceBtwItems),
                   SizedBox(
-                    width: ASizes.xl * 2,
-                    child: Text('₹${item.price.toStringAsFixed(1)}',
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    width: ADeviceUtils.isMobileScreen(context) ? 76 : 96,
+                    child: Text(
+                      '₹${item.price.toStringAsFixed(2)}',
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                   SizedBox(
-                    width: ADeviceUtils.isMobileScreen(context)
-                        ? ASizes.xl * 1.4
-                        : ASizes.xl * 2,
-                    child: Text(item.quantity.toString(),
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    width: ADeviceUtils.isMobileScreen(context) ? 44 : 64,
+                    child: Text(
+                      item.quantity.toString(),
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                   SizedBox(
-                    width: ADeviceUtils.isMobileScreen(context)
-                        ? ASizes.xl * 1.4
-                        : ASizes.xl * 2,
-                    child: Text('₹${item.totalAmount}',
-                        style: Theme.of(context).textTheme.bodyLarge),
+                    width: ADeviceUtils.isMobileScreen(context) ? 80 : 104,
+                    child: Text(
+                      '₹${(item.price * item.quantity).toStringAsFixed(2)}',
+                      textAlign: TextAlign.right,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                 ],
               );
@@ -111,7 +118,7 @@ class OrderItems extends StatelessWidget {
                   children: [
                     Text('Subtotal',
                         style: Theme.of(context).textTheme.titleLarge),
-                    Text('₹$subTotal',
+                    Text('₹${subTotal.toStringAsFixed(2)}',
                         style: Theme.of(context).textTheme.titleLarge),
                   ],
                 ),

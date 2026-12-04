@@ -1,8 +1,5 @@
 import 'package:aura_kart_admin_panel/common/widgets/containers/rounded_container.dart';
-import 'package:aura_kart_admin_panel/common/widgets/icons/circular_icon.dart';
-import 'package:aura_kart_admin_panel/common/widgets/texts/section_heading.dart';
 import 'package:aura_kart_admin_panel/utils/constants/colors.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
@@ -11,88 +8,137 @@ class ADashboardCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.subTitle,
-    this.icon = Iconsax.arrow_up_3,
-    this.color = AColors.success,
-    required this.stats,
-    this.onTap,
     required this.headingIcon,
-    required this.headingIconColor,
-    required this.headingIconBgColor,
-    required this.context,
+    this.deltaPercent,
+    this.fallbackMeta = 'All time',
+    this.onTap,
   });
 
-  final String title, subTitle;
-  final BuildContext context;
-  final IconData icon, headingIcon;
-  final Color color, headingIconColor, headingIconBgColor;
-  final int stats;
+  final String title;
+  final String subTitle;
+  final IconData headingIcon;
+  final int? deltaPercent;
+  final String fallbackMeta;
   final void Function()? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final hasDelta = deltaPercent != null;
+    final isNegative = (deltaPercent ?? 0) < 0;
+    final deltaColor = isNegative ? AColors.error : AColors.success;
+
     return ARoundedContainer(
       onTap: onTap,
-      padding: const EdgeInsets.all(ASizes.md),
+      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          /// Heading
           Row(
-            children: [
-              ACircularIcon(
-                icon: headingIcon,
-                backgroundColor: headingIconBgColor,
-                color: headingIconColor,
-              ),
-              const SizedBox(width: ASizes.spaceBtwItems),
-              ASectionHeading(title: title, textColor: AColors.textSecondary),
-            ],
-          ),
-          const SizedBox(height: ASizes.spaceBtwSections),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Text(
-                  subTitle,
-                  style: Theme.of(context).textTheme.headlineMedium,
+                  title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AColors.textSecondary,
+                  ),
                 ),
               ),
-
-              /// Right Side Stats
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  /// Indicator
-                  SizedBox(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Icon(icon, color: color, size: ASizes.iconSm),
-                        Text(
-                          '$stats%',
-                          style: Theme.of(context).textTheme.titleLarge!.apply(
-                                color: color,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    width: 115,
-                    child: Text(
-                      'last month',
-                      style: Theme.of(context).textTheme.labelSmall,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )
-                ],
+              const SizedBox(width: 8),
+              Container(
+                width: 30,
+                height: 30,
+                decoration: BoxDecoration(
+                  color: AColors.softGrey,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AColors.borderPrimary),
+                ),
+                child: Icon(
+                  headingIcon,
+                  size: 15,
+                  color: AColors.textSecondary,
+                ),
               ),
             ],
           ),
+          const SizedBox(height: 14),
+          Text(
+            subTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Poppins',
+              fontFamilyFallback: ['Roboto', 'Noto Sans', 'Arial', 'sans-serif'],
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.3,
+              color: AColors.textPrimary,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (hasDelta)
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: deltaColor.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isNegative
+                            ? Iconsax.arrow_down_1
+                            : Iconsax.arrow_up_2,
+                        size: 12,
+                        color: deltaColor,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        '${deltaPercent!.abs()}%',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: deltaColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'vs prior 30d',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Poppins',
+                      fontSize: 12,
+                      color: AColors.darkGrey,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            Text(
+              fallbackMeta,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                color: AColors.darkGrey,
+              ),
+            ),
         ],
       ),
     );

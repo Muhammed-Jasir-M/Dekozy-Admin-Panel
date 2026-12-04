@@ -14,18 +14,17 @@ class AHelperFunctions {
   }
 
   static Color getOrderStatusColor(OrderStatus value) {
-    if (OrderStatus.pending == value) {
-      return Colors.blue;
-    } else if (OrderStatus.processing == value) {
-      return Colors.orange;
-    } else if (OrderStatus.shipped == value) {
-      return Colors.purple;
-    } else if (OrderStatus.delivered == value) {
-      return Colors.green;
-    } else if (OrderStatus.cancelled == value) {
-      return Colors.red;
-    } else {
-      return Colors.grey;
+    switch (value) {
+      case OrderStatus.pending:
+        return const Color(0xFFD97706);
+      case OrderStatus.processing:
+        return const Color(0xFF4F46E5);
+      case OrderStatus.shipped:
+        return const Color(0xFF2563EB);
+      case OrderStatus.delivered:
+        return const Color(0xFF16A34A);
+      case OrderStatus.cancelled:
+        return const Color(0xFFDC2626);
     }
   }
 

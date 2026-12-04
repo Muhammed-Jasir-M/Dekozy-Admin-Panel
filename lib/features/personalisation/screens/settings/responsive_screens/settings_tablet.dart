@@ -28,7 +28,7 @@ class SettingsTabletScreen extends StatelessWidget {
                 children: [
                   // Profile Pic & Meta
                   ImageAndMeta(),
-                  SizedBox(width: ASizes.spaceBtwSections),
+                  SizedBox(height: ASizes.spaceBtwSections),
 
                   // Form
                   SettingsForm(),

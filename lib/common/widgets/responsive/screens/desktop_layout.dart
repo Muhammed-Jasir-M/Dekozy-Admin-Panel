@@ -12,15 +12,11 @@ class DesktopLayout extends StatelessWidget {
     return Scaffold(
       body: Row(
         children: [
-          const Expanded(child: ASidebar()),
+          const SizedBox(width: 248, child: ASidebar()),
           Expanded(
-            flex: 5,
             child: Column(
               children: [
-                // Header
                 const AHeader(),
-
-                // Body
                 Expanded(child: body ?? const SizedBox()),
               ],
             ),

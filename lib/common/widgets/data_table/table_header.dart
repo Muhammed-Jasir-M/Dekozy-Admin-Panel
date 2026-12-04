@@ -25,22 +25,35 @@ class ATableHeader extends StatelessWidget {
     final isMobileScreen = ADeviceUtils.isMobileScreen(context);
     final isDesktopScreen = ADeviceUtils.isDesktopScreen(context);
 
+    final searchField = SizedBox(
+      height: 40,
+      child: TextFormField(
+        controller: searchController,
+        onChanged: searchOnChanged,
+        style: const TextStyle(fontFamily: 'Poppins', fontSize: 13.5),
+        decoration: const InputDecoration(
+          hintText: 'Search...',
+          prefixIcon: Icon(Iconsax.search_normal, size: 17),
+          contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      ),
+    );
+
+    final actionButton = ElevatedButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Iconsax.add, size: 18),
+      label: Text(buttonText),
+    );
+
     return isMobileScreen
-        ? Row(
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (searchEnabled)
-                Flexible(
-                  child: TextFormField(
-                    controller: searchController,
-                    onChanged: searchOnChanged,
-                    decoration: const InputDecoration(
-                      hintText: 'Search here...',
-                      prefixIcon: Icon(Iconsax.search_normal),
-                    ),
-                  ),
-                )
-              else
-                SizedBox.shrink()
+              if (showLeftWidget) ...[
+                actionButton,
+                if (searchEnabled) const SizedBox(height: 12),
+              ],
+              if (searchEnabled) searchField,
             ],
           )
         : Row(
@@ -48,30 +61,16 @@ class ATableHeader extends StatelessWidget {
               Expanded(
                 flex: isDesktopScreen ? 3 : 1,
                 child: showLeftWidget
-                    ? Row(
-                        children: [
-                          SizedBox(
-                            width: 200,
-                            child: ElevatedButton(
-                              onPressed: onPressed,
-                              child: Text(buttonText),
-                            ),
-                          ),
-                        ],
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: actionButton,
                       )
                     : const SizedBox.shrink(),
               ),
               if (searchEnabled)
-                Expanded(
-                  flex: isDesktopScreen ? 2 : 1,
-                  child: TextFormField(
-                    controller: searchController,
-                    onChanged: searchOnChanged,
-                    decoration: const InputDecoration(
-                      hintText: 'Search here...',
-                      prefixIcon: Icon(Iconsax.search_normal),
-                    ),
-                  ),
+                SizedBox(
+                  width: isDesktopScreen ? 300 : 240,
+                  child: searchField,
                 ),
             ],
           );

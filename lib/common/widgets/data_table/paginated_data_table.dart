@@ -3,12 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../utils/constants/colors.dart';
-import '../../../utils/constants/image_strings.dart';
-import '../../../utils/constants/sizes.dart';
-import '../loaders/animation_loader.dart';
 
-/// Custom PaginatedDataTable widget with additional features
-class APaginatedDataTable extends StatelessWidget {
+/// Custom PaginatedDataTable widget with hairline borders, row hover states, and clean sorting.
+class APaginatedDataTable extends StatefulWidget {
   const APaginatedDataTable({
     super.key,
     required this.columns,
@@ -17,93 +14,151 @@ class APaginatedDataTable extends StatelessWidget {
     this.tableHeight = 760,
     this.onPageChanged,
     this.sortColumnIndex,
-    this.dataRowHeight = ASizes.xl * 2,
+    this.dataRowHeight = 60,
     this.sortAscending = true,
     this.minWidth = 1000,
   });
 
-  /// Whether to sort the DataTable in ascending or descending order.
   final bool sortAscending;
-
-  /// Index of the column to sort by.
   final int? sortColumnIndex;
-
-  /// Number of rows to display per page.
   final int rowsPerPage;
-
-  /// Data source for the DataTable.
   final DataTableSource source;
-
-  /// List of columns for the DataTable.
   final List<DataColumn> columns;
-
-  /// Callback function to handle page changes.
   final Function(int)? onPageChanged;
-
-  /// Height of each data row in the DataTable.
   final double dataRowHeight;
-
-  /// Height of the entire DataTable.
   final double tableHeight;
-
-  /// Minimum Width of the entire DataTable.
   final double? minWidth;
+
+  @override
+  State<APaginatedDataTable> createState() => _APaginatedDataTableState();
+}
+
+class _APaginatedDataTableState extends State<APaginatedDataTable> {
+  late int _rowsPerPage;
+
+  @override
+  void initState() {
+    super.initState();
+    _rowsPerPage = widget.rowsPerPage;
+  }
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      // Set the dynamic height of the PaginatedDataTable
-      height: tableHeight,
+      height: widget.tableHeight,
       child: Theme(
-        // Use to set the Backend color
         data: Theme.of(context).copyWith(
-            cardTheme:
-                const CardThemeData(color: Colors.white, elevation: 0)),
+          cardTheme: const CardThemeData(color: AColors.white, elevation: 0),
+          dataTableTheme: DataTableThemeData(
+            dataRowColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) {
+                return AColors.primarySoft;
+              }
+              if (states.contains(WidgetState.hovered)) {
+                return AColors.lightGrey;
+              }
+              return AColors.white;
+            }),
+          ),
+        ),
         child: PaginatedDataTable2(
-          source: source,
-          columns: columns,
-          columnSpacing: 12,
-          minWidth: minWidth,
-          dividerThickness: 0,
-          horizontalMargin: 12,
-          rowsPerPage: rowsPerPage,
-          dataRowHeight: dataRowHeight,
-
-          /// CheckBox
+          source: widget.source,
+          columns: widget.columns,
+          columnSpacing: 16,
+          minWidth: widget.minWidth,
+          dividerThickness: 1,
+          horizontalMargin: 16,
+          rowsPerPage: _rowsPerPage,
+          dataRowHeight: widget.dataRowHeight,
           showCheckboxColumn: true,
-
-          /// Pagination
           showFirstLastButtons: true,
-          onPageChanged: onPageChanged,
+          onPageChanged: widget.onPageChanged,
           renderEmptyRowsInTheEnd: false,
-          onRowsPerPageChanged: (noOfRows) {},
-
-          /// Header Design
-          headingTextStyle: Theme.of(context).textTheme.titleMedium,
+          onRowsPerPageChanged: (noOfRows) {
+            if (noOfRows != null) {
+              setState(() => _rowsPerPage = noOfRows);
+            }
+          },
+          headingTextStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: AColors.textSecondary,
+          ),
+          dataTextStyle: const TextStyle(
+            fontFamily: 'Poppins',
+            fontFamilyFallback: ['Roboto', 'Noto Sans', 'Arial', 'sans-serif'],
+            fontSize: 13.5,
+            fontWeight: FontWeight.w400,
+            color: AColors.textPrimary,
+          ),
           headingRowColor: WidgetStateProperty.resolveWith(
-              (states) => AColors.primaryBackground),
+            (states) => AColors.light,
+          ),
           headingRowDecoration: const BoxDecoration(
+            border: Border(
+              top: BorderSide(color: AColors.borderPrimary),
+              bottom: BorderSide(color: AColors.borderPrimary),
+            ),
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(ASizes.borderRadiusMd),
-              topRight: Radius.circular(ASizes.borderRadiusMd),
+              topLeft: Radius.circular(8),
+              topRight: Radius.circular(8),
             ),
           ),
-          empty: AAnimationLoaderWidget(
-              animation: AImages.packageAnimation,
-              text: 'Nothing Found',
-              height: 200,
-              width: 200),
-
-          /// Sorting
-          sortColumnIndex: sortColumnIndex,
-          sortAscending: sortAscending,
+          empty: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AColors.softGrey,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: AColors.borderPrimary),
+                  ),
+                  child: const Icon(
+                    Iconsax.box_1,
+                    size: 22,
+                    color: AColors.darkGrey,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'No matching records',
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AColors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          sortColumnIndex: widget.sortColumnIndex,
+          sortAscending: widget.sortAscending,
           sortArrowBuilder: (bool ascending, bool sorted) {
             if (sorted) {
-              return Icon(ascending ? Iconsax.arrow_up_3 : Iconsax.arrow_down,
-                  size: ASizes.iconSm);
-            } else {
-              return const Icon(Iconsax.arrow_3, size: ASizes.iconSm);
+              return Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Icon(
+                  ascending
+                      ? Icons.arrow_upward_rounded
+                      : Icons.arrow_downward_rounded,
+                  size: 14,
+                  color: AColors.primary,
+                ),
+              );
             }
+            return const Padding(
+              padding: EdgeInsets.only(left: 4),
+              child: Icon(
+                Icons.unfold_more_rounded,
+                size: 14,
+                color: AColors.darkGrey,
+              ),
+            );
           },
         ),
       ),

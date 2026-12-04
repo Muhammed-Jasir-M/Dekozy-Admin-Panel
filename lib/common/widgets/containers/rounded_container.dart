@@ -2,20 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../../../utils/constants/colors.dart';
 import '../../../../utils/constants/sizes.dart';
 
-/// A container widget with rounded corners and customizable properties.
-class ARoundedContainer extends StatelessWidget {
-  /// Create a rounded container with customizable properties.
-
-  /// Parameters:
-  ///   - width: The width of the container.
-  ///   - height: The height of the container.
-  ///   - radius: The border radius for the rounded corners.
-  ///   - padding: The padding inside the container.
-  ///   - margin: The margin around the container.
-  ///   - child: The widget to be placed inside the container.
-  ///   - backgroundColor: The background color of the container.
-  ///   - borderColor: The color of the container's border.
-  ///   - showBorder: A flag to determine if the container should have a border.
+/// A hairline-bordered surface container with subtle elevation and optional hover feedback.
+class ARoundedContainer extends StatefulWidget {
   const ARoundedContainer({
     super.key,
     this.child,
@@ -26,7 +14,7 @@ class ARoundedContainer extends StatelessWidget {
     this.showBorder = false,
     this.padding = const EdgeInsets.all(ASizes.md),
     this.borderColor = AColors.borderPrimary,
-    this.radius = ASizes.cardRadiusLg,
+    this.radius = ASizes.cardRadiusMd,
     this.backgroundColor = AColors.white,
     this.onTap,
   });
@@ -44,29 +32,56 @@ class ARoundedContainer extends StatelessWidget {
   final void Function()? onTap;
 
   @override
+  State<ARoundedContainer> createState() => _ARoundedContainerState();
+}
+
+class _ARoundedContainerState extends State<ARoundedContainer> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: height,
-        padding: padding,
-        margin: margin,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(radius),
-          border: showBorder ? Border.all(color: borderColor) : null,
-          boxShadow: [
-            if (showShadow)
-              BoxShadow(
-                color: AColors.grey.withValues(alpha: 0.1),
-                spreadRadius: 5,
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-          ],
-        ),
-        child: child,
+    final isCardSurface =
+        widget.backgroundColor == AColors.white && widget.showShadow;
+    final hasBorder = widget.showBorder || isCardSurface;
+    final effectiveBorderColor = _hovered && widget.onTap != null
+        ? AColors.borderSecondary
+        : widget.borderColor;
+
+    final box = AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
+      curve: Curves.easeOutCubic,
+      width: widget.width,
+      height: widget.height,
+      padding: widget.padding,
+      margin: widget.margin,
+      decoration: BoxDecoration(
+        color: widget.backgroundColor,
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: hasBorder ? Border.all(color: effectiveBorderColor) : null,
+        boxShadow: isCardSurface
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(
+                    alpha: _hovered && widget.onTap != null ? 0.06 : 0.03,
+                  ),
+                  blurRadius: _hovered && widget.onTap != null ? 8 : 3,
+                  offset: const Offset(0, 1),
+                ),
+              ]
+            : null,
+      ),
+      child: widget.child,
+    );
+
+    if (widget.onTap == null) return box;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: box,
       ),
     );
   }
