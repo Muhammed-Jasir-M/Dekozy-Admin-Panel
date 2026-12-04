@@ -7,7 +7,7 @@ class ForgetPasswordScreenDesktopTablet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ALoginTemplate(
+    return const ALoginTemplate(
       child: HeaderAndForm(),
     );
   }

@@ -1,5 +1,5 @@
+import 'package:aura_kart_admin_panel/common/widgets/layouts/templates/login_template.dart';
 import 'package:aura_kart_admin_panel/features/authentication/screens/forget_password/widgets/header_form.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class ForgetPasswordScreenMobile extends StatelessWidget {
@@ -7,13 +7,8 @@ class ForgetPasswordScreenMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(ASizes.defaultSpace),
-          child: HeaderAndForm(),
-        ),
-      ),
+    return const ALoginTemplate(
+      child: HeaderAndForm(),
     );
   }
 }

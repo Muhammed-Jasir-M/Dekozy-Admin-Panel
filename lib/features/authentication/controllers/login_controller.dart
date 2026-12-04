@@ -29,9 +29,20 @@ class LoginController extends GetxController {
 
   @override
   void onInit() {
-    email.text = localStorage.read('REMEMBER_ME_EMAIL') ?? '';
-    password.text = localStorage.read('REMEMBER_ME_PASSWORD') ?? '';
+    final savedEmail = localStorage.read<String>('REMEMBER_ME_EMAIL') ?? '';
+    final savedPassword =
+        localStorage.read<String>('REMEMBER_ME_PASSWORD') ?? '';
+    email.text = savedEmail;
+    password.text = savedPassword;
+    rememberMe.value = savedEmail.isNotEmpty;
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    email.dispose();
+    password.dispose();
+    super.onClose();
   }
 
   /// Handles Email and Password SignIn process
@@ -47,6 +58,10 @@ class LoginController extends GetxController {
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
         AFullScreenLoader.stopLoading();
+        ALoaders.warningSnackBar(
+          title: 'No Internet',
+          message: 'Please check your internet connection and try again.',
+        );
         return;
       }
 
@@ -56,10 +71,13 @@ class LoginController extends GetxController {
         return;
       }
 
-      // Save data if Remember Me is selected
+      // Save or clear credentials based on Remember Me
       if (rememberMe.value) {
         localStorage.write('REMEMBER_ME_EMAIL', email.text.trim());
         localStorage.write('REMEMBER_ME_PASSWORD', password.text.trim());
+      } else {
+        localStorage.remove('REMEMBER_ME_EMAIL');
+        localStorage.remove('REMEMBER_ME_PASSWORD');
       }
 
       // Login user email & password authentication

@@ -20,46 +20,49 @@ class ATexts {
   static const String tContinue = "Continue";
 
   // Authentication Forms
-  static const String firstName = "First Name";
-  static const String lastName = "Last Name";
-  static const String email = "E-Mail";
+  static const String firstName = "First name";
+  static const String lastName = "Last name";
+  static const String email = "Email address";
   static const String password = "Password";
-  static const String newPassword = "New Password";
+  static const String confirmPassword = "Confirm password";
+  static const String newPassword = "New password";
   static const String username = "Username";
-  static const String phoneNo = "Phone Number";
-  static const String rememberMe = "Remember Me";
-  static const String forgetPassword = "Forget Password?";
-  static const String signIn = "Sign In";
-  static const String createAccount = "Create Account";
+  static const String phoneNo = "Phone number";
+  static const String rememberMe = "Remember me";
+  static const String forgetPassword = "Forgot password?";
+  static const String signIn = "Sign in";
+  static const String createAccount = "Create account";
   static const String orSignInWith = "or sign in with";
   static const String orSignUpWith = "or sign up with";
-  static const String iAgreeTo = "I agree to";
+  static const String iAgreeTo = "I agree to the";
   static const String privacyPolicy = "Privacy Policy";
-  static const String termsOfUse = "Terms of use";
-  static const String verificationCode = "verificationCode";
-  static const String resendEmail = "Resend Email";
+  static const String termsOfUse = "Terms of Service";
+  static const String verificationCode = "Verification code";
+  static const String resendEmail = "Resend email";
   static const String resendEmailIn = "Resend email in";
 
   // Authentication Headings
-  static const String loginTitle = "Welcome back,";
+  static const String loginTitle = "Sign in to Dekozy";
   static const String loginSubTitle =
-      "Discover Limitless Choices and Unmatched Convenience.";
-  static const String signupTitle = "Let’s create your account";
-  static const String forgetPasswordTitle = "Forget password";
+      "Enter your administrator credentials to access the store console.";
+  static const String signupTitle = "Create admin account";
+  static const String signupSubTitle =
+      "Register an administrator profile for the Dekozy store workspace.";
+  static const String forgetPasswordTitle = "Reset password";
   static const String forgetPasswordSubTitle =
-      "Don’t worry sometimes people can forget too, enter your email and we will send you a password reset link.";
-  static const String changeYourPasswordTitle = "Password Reset Email Sent";
+      "Enter the email address associated with your admin account and we will send you a password reset link.";
+  static const String changeYourPasswordTitle = "Check your inbox";
   static const String changeYourPasswordSubTitle =
-      "Your Account Security is Our Priority! We've Sent You a Secure Link to Safely Change Your Password and Keep Your Account Protected.";
-  static const String confirmEmail = "Verify your email address!";
+      "We sent a password reset link to the address above. If it does not appear within a few minutes, check your spam folder.";
+  static const String confirmEmail = "Verify your email address";
   static const String confirmEmailSubTitle =
-      "Congratulations! Your Account Awaits: Verify Your Email to Start Shopping and Experience a World of Unrivaled Deals and Personalized Offers.";
+      "Verify your administrator email address to finish setting up workspace access.";
   static const String emailNotReceivedMessage =
-      "Didn’t get the email? Check your junk/spam or resend it.";
+      "Didn't receive the email? Check your spam folder or resend it.";
   static const String yourAccountCreatedTitle =
-      "Your account successfully created!";
+      "Administrator account created";
   static const String yourAccountCreatedSubTitle =
-      "Welcome to Your Ultimate Shopping Destination: Your Account is Created, Unleash the Joy of Seamless Online Shopping!";
+      "Your Dekozy administrator profile is ready. You can now access the store console.";
 
   // Product
   static const String popularProducts = "Popular Products";

@@ -1,5 +1,5 @@
+import 'package:aura_kart_admin_panel/common/widgets/layouts/templates/login_template.dart';
 import 'package:aura_kart_admin_panel/features/authentication/screens/reset_password/widgets/reset_password_widget.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class ResetPasswordScreenMobile extends StatelessWidget {
@@ -7,13 +7,8 @@ class ResetPasswordScreenMobile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(ASizes.defaultSpace),
-          child: ResetPasswordWidget(),
-        ),
-      ),
+    return const ALoginTemplate(
+      child: ResetPasswordWidget(),
     );
   }
 }

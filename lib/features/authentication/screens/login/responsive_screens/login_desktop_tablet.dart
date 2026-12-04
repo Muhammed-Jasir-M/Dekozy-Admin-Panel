@@ -10,12 +10,11 @@ class LoginScreenDesktopTablet extends StatelessWidget {
   Widget build(BuildContext context) {
     return const ALoginTemplate(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Header
           ALoginHeader(),
-
-          // Form
-          ALoginForm()
+          ALoginForm(),
         ],
       ),
     );

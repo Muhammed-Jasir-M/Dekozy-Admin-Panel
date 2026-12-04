@@ -1,6 +1,5 @@
 import 'package:aura_kart_admin_panel/common/widgets/layouts/templates/login_template.dart';
 import 'package:aura_kart_admin_panel/features/authentication/screens/reset_password/widgets/reset_password_widget.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class ResetPasswordScreenDesktopTablet extends StatelessWidget {
@@ -8,7 +7,7 @@ class ResetPasswordScreenDesktopTablet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ALoginTemplate(
+    return const ALoginTemplate(
       child: ResetPasswordWidget(),
     );
   }

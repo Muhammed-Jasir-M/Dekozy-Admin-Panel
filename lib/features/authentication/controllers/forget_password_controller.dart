@@ -15,8 +15,14 @@ class ForgetPasswordController extends GetxController {
   final email = TextEditingController();
   GlobalKey<FormState> forgetPasswordFormKey = GlobalKey<FormState>();
 
+  @override
+  void onClose() {
+    email.dispose();
+    super.onClose();
+  }
+
   /// Send Reset Password email
-  sendPasswordResetEmail() async {
+  Future<void> sendPasswordResetEmail() async {
     try {
       /// Start Loader
       AFullScreenLoader.openLoadingDialog(
@@ -26,6 +32,10 @@ class ForgetPasswordController extends GetxController {
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
         AFullScreenLoader.stopLoading();
+        ALoaders.warningSnackBar(
+          title: 'No Internet',
+          message: 'Please check your internet connection and try again.',
+        );
         return;
       }
 
@@ -44,7 +54,7 @@ class ForgetPasswordController extends GetxController {
 
       /// Show Success Screen
       ALoaders.successSnackBar(
-          title: 'Email Sent Succesfully',
+          title: 'Email Sent Successfully',
           message: 'Email has been sent to Reset your password');
 
       /// Redirect
@@ -59,7 +69,14 @@ class ForgetPasswordController extends GetxController {
     }
   }
 
-  resendPasswordResetEmail(String email) async {
+  Future<void> resendPasswordResetEmail(String email) async {
+    if (email.trim().isEmpty) {
+      ALoaders.warningSnackBar(
+        title: 'Missing Email',
+        message: 'No email address was provided for password reset.',
+      );
+      return;
+    }
     try {
       /// Start Loader
       AFullScreenLoader.openLoadingDialog(
@@ -69,11 +86,16 @@ class ForgetPasswordController extends GetxController {
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
         AFullScreenLoader.stopLoading();
+        ALoaders.warningSnackBar(
+          title: 'No Internet',
+          message: 'Please check your internet connection and try again.',
+        );
         return;
       }
 
       /// Send Reset Password Link to Email
-      await AuthenticationRepository.instance.sendPasswordResetEmail(email);
+      await AuthenticationRepository.instance
+          .sendPasswordResetEmail(email.trim());
 
       /// Remove Loader
       AFullScreenLoader.stopLoading();

@@ -1,7 +1,9 @@
 import 'package:aura_kart_admin_panel/features/authentication/controllers/login_controller.dart';
+import 'package:aura_kart_admin_panel/features/authentication/screens/widgets/auth_form_widgets.dart';
 import 'package:aura_kart_admin_panel/routes/routes.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
+import 'package:aura_kart_admin_panel/utils/constants/colors.dart';
 import 'package:aura_kart_admin_panel/utils/constants/text_strings.dart';
+import 'package:aura_kart_admin_panel/utils/helpers/helper_functions.dart';
 import 'package:aura_kart_admin_panel/utils/validators/validation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -12,96 +14,156 @@ class ALoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(LoginController());
+    final controller = Get.isRegistered<LoginController>()
+        ? LoginController.instance
+        : Get.put(LoginController());
+    final isDark = AHelperFunctions.isDarkMode(context);
+    final dividerColor =
+        isDark ? AAuthPalette.darkBorder : AAuthPalette.lightBorder;
+    final secondaryText = isDark
+        ? AAuthPalette.darkTextSecondary
+        : AAuthPalette.lightTextSecondary;
+    final mutedText =
+        isDark ? AAuthPalette.darkTextMuted : AAuthPalette.lightTextMuted;
 
     return Form(
       key: controller.loginFormKey,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ASizes.spaceBtwSections),
-        child: Column(
-          children: [
-            /// Email
-            TextFormField(
-              controller: controller.email,
-              validator: AValidator.validateEmail,
-              decoration: const InputDecoration(
-                  prefixIcon: Icon(Iconsax.direct_right),
-                  labelText: ATexts.email),
-            ),
-
-            const SizedBox(height: ASizes.spaceBtwInputFields),
-
-            /// Password
-            Obx(
-              () => TextFormField(
-                controller: controller.password,
-                validator: (value) =>
-                    AValidator.validateEmptyText('Password', value),
-                obscureText: controller.hidePassword.value,
-                decoration: InputDecoration(
-                  prefixIcon: Icon(Iconsax.password_check),
-                  labelText: ATexts.password,
+      child: AutofillGroup(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 28),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AAuthLabeledField(
+                label: ATexts.email,
+                controller: controller.email,
+                hintText: 'Enter your email',
+                prefixIcon: Iconsax.sms,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                validator: AValidator.validateEmail,
+              ),
+              const SizedBox(height: 16),
+              Obx(
+                () => AAuthLabeledField(
+                  label: ATexts.password,
+                  controller: controller.password,
+                  hintText: 'Enter your password',
+                  prefixIcon: Iconsax.lock_1,
+                  obscureText: controller.hidePassword.value,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onFieldSubmitted: (_) => controller.emailAndPasswordSignIn(),
+                  validator: (value) =>
+                      AValidator.validateEmptyText('Password', value),
                   suffixIcon: IconButton(
+                    tooltip: controller.hidePassword.value
+                        ? 'Show password'
+                        : 'Hide password',
                     onPressed: () => controller.hidePassword.value =
                         !controller.hidePassword.value,
                     icon: Icon(
                       controller.hidePassword.value
                           ? Iconsax.eye_slash
                           : Iconsax.eye,
+                      size: 18,
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields / 2),
-
-            /// Remember Me & Forget Password
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                /// Remember Me
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    Obx(
-                      () => Checkbox(
-                          value: controller.rememberMe.value,
-                          onChanged: (value) =>
-                              controller.rememberMe.value = value!),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(6),
+                      onTap: () => controller.rememberMe.value =
+                          !controller.rememberMe.value,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 4,
+                          horizontal: 2,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: Obx(
+                                () => Checkbox(
+                                  value: controller.rememberMe.value,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  onChanged: (value) =>
+                                      controller.rememberMe.value =
+                                          value ?? false,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              ATexts.rememberMe,
+                              style: TextStyle(
+                                fontFamily: 'Poppins',
+                                fontSize: 13.5,
+                                color: secondaryText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    const Text(ATexts.rememberMe),
+                    TextButton(
+                      onPressed: () => Get.toNamed(ARoutes.forgetPassword),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        minimumSize: const Size(0, 32),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        foregroundColor: AColors.primary,
+                      ),
+                      child: const Text(
+                        ATexts.forgetPassword,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
-
-                /// Forget Password
-                TextButton(
-                  onPressed: () => Get.toNamed(ARoutes.forgetPassword),
-                  child: const Text(ATexts.forgetPassword),
+              ),
+              const SizedBox(height: 24),
+              AAuthPrimaryButton(
+                label: ATexts.signIn,
+                onPressed: controller.emailAndPasswordSignIn,
+              ),
+              const SizedBox(height: 24),
+              Divider(height: 1, color: dividerColor),
+              const SizedBox(height: 16),
+              Center(
+                child: Text(
+                  'Restricted to authorized Dekozy administrators',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 12.5,
+                    color: mutedText,
+                  ),
                 ),
-              ],
-            ),
-
-            SizedBox(height: ASizes.spaceBtwSections),
-
-            /// Sign In Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(onPressed: () => controller.emailAndPasswordSignIn(),child: const Text(ATexts.signIn),
-              //child: ElevatedButton(onPressed: () => controller.registerAdmin(),child: const Text('Register Admin'),
               ),
-            ),
-
-            SizedBox(height: ASizes.spaceBtwItems),
-
-            /// Register Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => controller.registerAdmin(),
-                child: Text('Register'),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
