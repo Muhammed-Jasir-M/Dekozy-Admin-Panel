@@ -12,19 +12,17 @@ class ShippingAddress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = CustomerDetailController.instance;
-    controller.getCustomerAddresses();
 
     return Obx(() {
       if (controller.addressesLoading.value) return const ALoaderAnimation();
 
       AddressModel selectedAddress = AddressModel.empty();
 
-      if (controller.customer.value.addresses != null) {
-        if (controller.customer.value.addresses!.isNotEmpty) {
-          selectedAddress = controller.customer.value.addresses!
-              .where((e) => e.selectedAddress)
-              .single;
-        }
+      final addresses = controller.customer.value.addresses;
+      if (addresses != null && addresses.isNotEmpty) {
+        selectedAddress =
+            addresses.firstWhereOrNull((e) => e.selectedAddress) ??
+                addresses.first;
       }
 
       return ARoundedContainer(

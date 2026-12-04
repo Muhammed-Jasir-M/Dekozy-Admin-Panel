@@ -1,7 +1,9 @@
 import 'package:aura_kart_admin_panel/data/repositories/brands/brand_repository.dart';
+import 'package:aura_kart_admin_panel/data/repositories/product/product_repository.dart';
 import 'package:aura_kart_admin_panel/features/media/controller/media_controller.dart';
 import 'package:aura_kart_admin_panel/features/media/models/image_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/controllers/brand/brand_controller.dart';
+import 'package:aura_kart_admin_panel/features/shop/controllers/product/product_controller.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/brand_category_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/brand_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/category_model.dart';
@@ -25,20 +27,27 @@ class EditBrandController extends GetxController {
 
   final formKey = GlobalKey<FormState>();
 
+  @override
+  void onClose() {
+    name.dispose();
+    super.onClose();
+  }
+
   // Init Data
   void init(BrandModel brand) {
     name.text = brand.name;
     imageURL.value = brand.image;
     isFeatured.value = brand.isFeatured;
+    selectedCategories.clear();
     if (brand.brandCategories != null) {
-      selectedCategories.addAll(brand.brandCategories ?? []);
+      selectedCategories.addAll(brand.brandCategories!);
     }
   }
 
   // Toggle Category Selection
   void toggleSelection(CategoryModel category) {
-    if (selectedCategories.contains(category)) {
-      selectedCategories.remove(category);
+    if (selectedCategories.any((c) => c.id == category.id)) {
+      selectedCategories.removeWhere((c) => c.id == category.id);
     } else {
       selectedCategories.add(category);
     }
@@ -103,8 +112,8 @@ class EditBrandController extends GetxController {
         await repository.updateBrand(brand);
       }
 
-      // Update BrandCategories
-      if (selectedCategories.isNotEmpty) await updateBrandCategories(brand);
+      // Update BrandCategories (always sync so removed categories get deleted)
+      await updateBrandCategories(brand);
 
       // Update Brand Data in Products
       if (isBrandUpdated) await updateBrandInProducts(brand);
@@ -115,7 +124,9 @@ class EditBrandController extends GetxController {
       // Remove Loaders
       AFullScreenLoader.stopLoading();
 
-      // Success Messege & Redirect
+      Get.back();
+
+      // Success Message & Redirect
       ALoaders.successSnackBar(
           title: 'Congratulations', message: 'Your Record has been updated.');
     } catch (e) {
@@ -125,13 +136,13 @@ class EditBrandController extends GetxController {
   }
 
   // Update Categories of this Brand
-  updateBrandCategories(BrandModel brand) async {
+  Future<void> updateBrandCategories(BrandModel brand) async {
     // Fetch all BrandCategories
     final brandCategories =
         await repository.getCategoriesOfSpecificBrand(brand.id);
 
     // Selected Categories
-    final selectedCategoryIds = selectedCategories.map((e) => e.id);
+    final selectedCategoryIds = selectedCategories.map((e) => e.id).toSet();
 
     // Identify categories to remove
     final categoriesToRemove = brandCategories
@@ -163,10 +174,27 @@ class EditBrandController extends GetxController {
           await BrandRepository.instance.createBrandCategory(brandCategory);
     }
 
+    brand.brandCategories ??= [];
     brand.brandCategories!.assignAll(selectedCategories);
     BrandController.instance.updateItemfromLists(brand);
   }
 
   /// Update Products of this Brand
-  updateBrandInProducts(BrandModel brand) async {}
+  Future<void> updateBrandInProducts(BrandModel brand) async {
+    final productRepository = Get.isRegistered<ProductRepository>()
+        ? ProductRepository.instance
+        : Get.put(ProductRepository());
+    await productRepository.updateBrandInProducts(brand);
+
+    if (Get.isRegistered<ProductController>()) {
+      final productController = ProductController.instance;
+      for (final product in productController.allItems) {
+        if (product.brand?.id == brand.id) {
+          product.brand = brand;
+        }
+      }
+      productController.allItems.refresh();
+      productController.filteredItems.refresh();
+    }
+  }
 }

@@ -1,10 +1,8 @@
 import 'package:aura_kart_admin_panel/common/widgets/icons/table_action_icon_buttons.dart';
-import 'package:aura_kart_admin_panel/common/widgets/images/rounded_image.dart';
+import 'package:aura_kart_admin_panel/common/widgets/images/user_avatar.dart';
 import 'package:aura_kart_admin_panel/features/shop/controllers/customer/customer_controller.dart';
 import 'package:aura_kart_admin_panel/routes/routes.dart';
 import 'package:aura_kart_admin_panel/utils/constants/colors.dart';
-import 'package:aura_kart_admin_panel/utils/constants/enums.dart';
-import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:data_table_2/data_table_2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -22,31 +20,36 @@ class CustomerRows extends DataTableSource {
         arguments: customer,
         parameters: {'customerId': customer.id ?? ''},
       ),
-      selected: controller.selectedRows[index],
-      onSelectChanged: (value) =>
-          controller.selectedRows[index] = value ?? false,
+      selected: index < controller.selectedRows.length
+          ? controller.selectedRows[index]
+          : false,
+      onSelectChanged: (value) {
+        if (index < controller.selectedRows.length) {
+          controller.selectedRows[index] = value ?? false;
+        }
+      },
       cells: [
         DataCell(
           Row(
             children: [
-              ARoundedImage(
-                width: 50,
-                height: 50,
-                padding: ASizes.sm,
-                image: customer.profilePicture,
-                imageType: ImageType.network,
-                borderRadius: ASizes.borderRadiusMd,
-                backgroundColor: AColors.primaryBackground,
+              AUserAvatar(
+                size: 38,
+                imageUrl: customer.profilePicture,
+                name: customer.fullName.trim().isNotEmpty
+                    ? customer.fullName
+                    : customer.email,
               ),
-              const SizedBox(width: ASizes.spaceBtwItems),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   customer.fullName,
-                  style: Theme.of(Get.context!)
-                      .textTheme
-                      .bodyLarge!
-                      .apply(color: AColors.primary),
-                  maxLines: 2,
+                  style: const TextStyle(
+                    fontFamily: 'Poppins',
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w500,
+                    color: AColors.textPrimary,
+                  ),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -66,7 +69,7 @@ class CustomerRows extends DataTableSource {
               arguments: customer,
               parameters: {'customerId': customer.id ?? ''},
             ),
-            onDeletePressed: () => controller.confrimAndDeleteItem(customer),
+            onDeletePressed: () => controller.confirmAndDeleteItem(customer),
           ),
         ),
       ],

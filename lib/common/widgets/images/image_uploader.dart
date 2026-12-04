@@ -102,6 +102,7 @@ class AImageUploader extends StatelessWidget {
               ? const ACircularContainer(
                   width: ASizes.xl,
                   height: ASizes.xl,
+                  padding: EdgeInsets.all(6),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     backgroundColor: AColors.primary,

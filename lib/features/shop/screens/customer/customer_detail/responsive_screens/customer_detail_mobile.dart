@@ -21,8 +21,7 @@ class CustomerDetailMobileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(CustomerDetailController());
-    controller.customer.value = customer;
+    final controller = CustomerDetailController.instance;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -43,9 +42,9 @@ class CustomerDetailMobileScreen extends StatelessWidget {
               Obx(() => CustomerInfo(customer: controller.customer.value)),
               const SizedBox(height: ASizes.spaceBtwSections),
 
-              // Shipping Adress
+              // Shipping Address
               const ShippingAddress(),
-              SizedBox(width: ASizes.spaceBtwSections),
+              const SizedBox(height: ASizes.spaceBtwSections),
 
               // Customer Orders
               const CustomerOrders(),

@@ -20,9 +20,9 @@ class BrandController extends ABaseController<BrandModel> {
     final fetchedBrandCategories =
         await _brandRepository.getAllBrandCategories();
 
-    // Fetch all Categories if data does not already exists
-    if (categorycontroller.allItems.isNotEmpty) {
-      await categorycontroller.fetchItems();
+    // Fetch all Categories if data does not already exist
+    if (categorycontroller.allItems.isEmpty) {
+      await categorycontroller.fetchData();
     }
 
     // Loop all brands and fetch categories of each

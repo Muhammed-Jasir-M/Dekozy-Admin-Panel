@@ -1,12 +1,10 @@
 import 'package:aura_kart_admin_panel/common/widgets/containers/rounded_container.dart';
-import 'package:aura_kart_admin_panel/common/widgets/images/rounded_image.dart';
+import 'package:aura_kart_admin_panel/common/widgets/images/user_avatar.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/models/user_model.dart';
-import 'package:aura_kart_admin_panel/utils/constants/enums.dart';
-import 'package:aura_kart_admin_panel/utils/constants/image_strings.dart';
+import 'package:aura_kart_admin_panel/features/shop/controllers/customer/customer_detail_controller.dart';
 import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
-
-import '../../../../../../utils/constants/colors.dart';
+import 'package:get/get.dart';
 
 class CustomerInfo extends StatelessWidget {
   const CustomerInfo({super.key, required this.customer});
@@ -15,6 +13,8 @@ class CustomerInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final detailController = CustomerDetailController.instance;
+
     return ARoundedContainer(
       padding: const EdgeInsets.all(ASizes.defaultSpace),
       child: Column(
@@ -27,21 +27,19 @@ class CustomerInfo extends StatelessWidget {
           // Personal Info Card
           Row(
             children: [
-              ARoundedImage(
-                padding: 0,
-                backgroundColor: AColors.primaryBackground,
-                image: customer.profilePicture.isNotEmpty
-                    ? customer.profilePicture
-                    : AImages.user,
-                imageType: customer.profilePicture.isNotEmpty
-                    ? ImageType.network
-                    : ImageType.asset,
+              AUserAvatar(
+                size: 56,
+                fontSize: 18,
+                imageUrl: customer.profilePicture,
+                name: customer.fullName.trim().isNotEmpty
+                    ? customer.fullName
+                    : customer.email,
               ),
               const SizedBox(width: ASizes.spaceBtwItems),
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       customer.fullName,
@@ -107,32 +105,45 @@ class CustomerInfo extends StatelessWidget {
           const SizedBox(height: ASizes.spaceBtwItems),
 
           // Additional Details
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Last Order',
-                        style: Theme.of(context).textTheme.titleLarge),
-                    const Text('7 Days ago #[64d82]'),
-                  ],
+          Obx(() {
+            final orders = detailController.allCustomerOrders;
+            final sortedOrders = orders.toList()
+              ..sort((a, b) => b.orderDate.compareTo(a.orderDate));
+            final lastOrderText = sortedOrders.isEmpty
+                ? 'No orders yet'
+                : '${sortedOrders.first.formattedOrderDate} #[${sortedOrders.first.id}]';
+            final avgOrderValue = orders.isEmpty
+                ? 0.0
+                : orders.fold<double>(0.0, (sum, o) => sum + o.totalAmount) /
+                    orders.length;
+
+            return Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Last Order',
+                          style: Theme.of(context).textTheme.titleLarge),
+                      Text(lastOrderText),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Average Order Value',
-                        style: Theme.of(context).textTheme.titleLarge),
-                    const Text('\u{20B9}465'),
-                  ],
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Average Order Value',
+                          style: Theme.of(context).textTheme.titleLarge),
+                      Text('\u{20B9}${avgOrderValue.toStringAsFixed(2)}'),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          }),
           const SizedBox(height: ASizes.spaceBtwItems),
 
           // Additional Details Cont
@@ -143,9 +154,11 @@ class CustomerInfo extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Registerd',
+                    Text('Registered',
                         style: Theme.of(context).textTheme.titleLarge),
-                    Text(customer.formattedDate),
+                    Text(customer.createdAt != null
+                        ? customer.formattedDate
+                        : 'N/A'),
                   ],
                 ),
               ),

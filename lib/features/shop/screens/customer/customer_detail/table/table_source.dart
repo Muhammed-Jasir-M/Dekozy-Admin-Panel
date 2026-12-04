@@ -13,13 +13,22 @@ class CustomerOrderRows extends DataTableSource {
 
   @override
   DataRow? getRow(int index) {
-    final order = controller.filteredCustomerOrers[index];
+    final order = controller.filteredCustomerOrders[index];
 
-    final totalAmount = order.items
-        .fold<double>(0, (prevValue, element) => prevValue + element.price);
     return DataRow2(
-      selected: controller.selectedRows[index],
-      onTap: () => Get.toNamed(ARoutes.orderDetails, arguments: order),
+      selected: index < controller.selectedRows.length
+          ? controller.selectedRows[index]
+          : false,
+      onSelectChanged: (value) {
+        if (index < controller.selectedRows.length) {
+          controller.selectedRows[index] = value ?? false;
+        }
+      },
+      onTap: () => Get.toNamed(
+        ARoutes.orderDetails,
+        arguments: order,
+        parameters: {'orderId': order.docId},
+      ),
       cells: [
         DataCell(
           Text(
@@ -47,7 +56,7 @@ class CustomerOrderRows extends DataTableSource {
             ),
           ),
         ),
-        DataCell(Text('\u{20B9}$totalAmount')),
+        DataCell(Text('\u{20B9}${order.totalAmount.toStringAsFixed(2)}')),
       ],
     );
   }
@@ -56,7 +65,7 @@ class CustomerOrderRows extends DataTableSource {
   bool get isRowCountApproximate => false;
 
   @override
-  int get rowCount => controller.filteredCustomerOrers.length;
+  int get rowCount => controller.filteredCustomerOrders.length;
 
   @override
   int get selectedRowCount =>

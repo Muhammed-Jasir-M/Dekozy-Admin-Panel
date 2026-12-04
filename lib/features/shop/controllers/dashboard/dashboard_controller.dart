@@ -13,73 +13,175 @@ class DashboardController extends ABaseController<OrderModel> {
   final customerController = Get.put(CustomerController());
 
   final RxList<double> weeklySales = <double>[].obs;
+  final RxList<double> allTimeWeekdaySales = <double>[].obs;
+  final RxBool showAllTimeWeekdaySales = false.obs;
   final RxMap<OrderStatus, int> orderStatusData = <OrderStatus, int>{}.obs;
   final RxMap<OrderStatus, double> totalAmounts = <OrderStatus, double>{}.obs;
 
   @override
   Future<List<OrderModel>> fetchItems() async {
-    // Fetch Orders if empty
     if (orderController.allItems.isEmpty) {
-      await orderController.fetchItems();
+      await orderController.fetchData();
     }
 
-    // Fetch Custometrs if empty
     if (customerController.allItems.isEmpty) {
-      await customerController.fetchItems();
+      await customerController.fetchData();
     }
 
-    // Calculate the weekly sales
     _calculateWeeklySales();
-
-    // Calculate order status counts
     _calculateOrderStatusData();
 
     return orderController.allItems;
   }
 
-  // Calculate Weekly Sales
-  void _calculateWeeklySales() {
-    // Reset weekly sales to zeros
-    weeklySales.value = List<double>.filled(7, 0.0);
-
-    for (var order in orderController.allItems) {
-      final DateTime orderWeekStart =
-          AHelperFunctions.getStartOfWeek(order.orderDate);
-
-      // Check if the order is within the current week
-      if (orderWeekStart.isBefore(DateTime.now()) &&
-          orderWeekStart.add(const Duration(days: 7)).isAfter(DateTime.now())) {
-        int index = (order.orderDate.weekday - 1) % 7;
-
-        // Ensure the index is non-negative
-        index = index < 0 ? index + 7 : index;
-
-        weeklySales[index] += order.totalAmount;
-      }
-    }
+  void recalculateMetrics() {
+    _calculateWeeklySales();
+    _calculateOrderStatusData();
   }
 
-  // Call this function to calculate Order Status counts
-  void _calculateOrderStatusData() {
-    // Reset Status data
-    orderStatusData.clear();
+  void _calculateWeeklySales() {
+    final currentWeekTotals = List<double>.filled(7, 0.0);
+    final historicalTotals = List<double>.filled(7, 0.0);
+    final DateTime currentWeekStart =
+        AHelperFunctions.getStartOfWeek(DateTime.now());
 
-    // Map to store total amounts for each status
+    for (var order in orderController.allItems) {
+      int index = (order.orderDate.weekday - 1) % 7;
+      index = index < 0 ? index + 7 : index;
+      historicalTotals[index] += order.totalAmount;
+
+      final DateTime orderWeekStart =
+          AHelperFunctions.getStartOfWeek(order.orderDate);
+      if (orderWeekStart == currentWeekStart) {
+        currentWeekTotals[index] += order.totalAmount;
+      }
+    }
+
+    weeklySales.value = currentWeekTotals;
+    allTimeWeekdaySales.value = historicalTotals;
+
+    final hasThisWeekSales = currentWeekTotals.any((v) => v > 0);
+    final hasAnySales = historicalTotals.any((v) => v > 0);
+    showAllTimeWeekdaySales.value = !hasThisWeekSales && hasAnySales;
+  }
+
+  List<double> get activeChartSales =>
+      showAllTimeWeekdaySales.value ? allTimeWeekdaySales : weeklySales;
+
+  void setSalesScope(bool allTime) {
+    showAllTimeWeekdaySales.value = allTime;
+  }
+
+  double get totalRevenue => orderController.allItems.fold<double>(
+        0.0,
+        (sum, order) => sum + order.totalAmount,
+      );
+
+  double get averageOrderValue => orderController.allItems.isEmpty
+      ? 0.0
+      : totalRevenue / orderController.allItems.length;
+
+  int get totalOrdersCount => orderController.allItems.length;
+
+  int get totalCustomersCount => customerController.allItems.length;
+
+  /// Computes true % delta comparing the last 30 days to the preceding 30 days.
+  /// Returns null when the prior 30-day period has no baseline data.
+  int? _percentChange(double current, double previous) {
+    if (previous <= 0) return null;
+    return (((current - previous) / previous) * 100).round();
+  }
+
+  int? get revenueDeltaPercent {
+    final now = DateTime.now();
+    final recentCutoff = now.subtract(const Duration(days: 30));
+    final priorCutoff = now.subtract(const Duration(days: 60));
+
+    double recent = 0;
+    double prior = 0;
+    for (final order in orderController.allItems) {
+      if (!order.orderDate.isBefore(recentCutoff)) {
+        recent += order.totalAmount;
+      } else if (!order.orderDate.isBefore(priorCutoff)) {
+        prior += order.totalAmount;
+      }
+    }
+    return _percentChange(recent, prior);
+  }
+
+  int? get ordersDeltaPercent {
+    final now = DateTime.now();
+    final recentCutoff = now.subtract(const Duration(days: 30));
+    final priorCutoff = now.subtract(const Duration(days: 60));
+
+    double recent = 0;
+    double prior = 0;
+    for (final order in orderController.allItems) {
+      if (!order.orderDate.isBefore(recentCutoff)) {
+        recent += 1;
+      } else if (!order.orderDate.isBefore(priorCutoff)) {
+        prior += 1;
+      }
+    }
+    return _percentChange(recent, prior);
+  }
+
+  int? get averageOrderValueDeltaPercent {
+    final now = DateTime.now();
+    final recentCutoff = now.subtract(const Duration(days: 30));
+    final priorCutoff = now.subtract(const Duration(days: 60));
+
+    double recentSum = 0;
+    int recentCount = 0;
+    double priorSum = 0;
+    int priorCount = 0;
+
+    for (final order in orderController.allItems) {
+      if (!order.orderDate.isBefore(recentCutoff)) {
+        recentSum += order.totalAmount;
+        recentCount++;
+      } else if (!order.orderDate.isBefore(priorCutoff)) {
+        priorSum += order.totalAmount;
+        priorCount++;
+      }
+    }
+
+    if (priorCount == 0 || recentCount == 0) return null;
+    return _percentChange(recentSum / recentCount, priorSum / priorCount);
+  }
+
+  int? get customersDeltaPercent {
+    final now = DateTime.now();
+    final recentCutoff = now.subtract(const Duration(days: 30));
+    final priorCutoff = now.subtract(const Duration(days: 60));
+
+    double recent = 0;
+    double prior = 0;
+    for (final customer in customerController.allItems) {
+      final createdAt = customer.createdAt;
+      if (createdAt == null) continue;
+      if (!createdAt.isBefore(recentCutoff)) {
+        recent += 1;
+      } else if (!createdAt.isBefore(priorCutoff)) {
+        prior += 1;
+      }
+    }
+    return _percentChange(recent, prior);
+  }
+
+  void _calculateOrderStatusData() {
+    orderStatusData.clear();
     totalAmounts.value = {for (var status in OrderStatus.values) status: 0.0};
 
     if (orderController.allItems.isEmpty) {
-      // If there are no orders, set default values
       for (var status in OrderStatus.values) {
         orderStatusData[status] = 0;
         totalAmounts[status] = 0.0;
       }
     } else {
       for (var order in orderController.allItems) {
-        // Count Orders
         final status = order.status;
         orderStatusData[status] = (orderStatusData[status] ?? 0) + 1;
-
-        // Calculate total amounts for each status
         totalAmounts[status] = (totalAmounts[status] ?? 0) + order.totalAmount;
       }
     }
@@ -97,7 +199,7 @@ class DashboardController extends ABaseController<OrderModel> {
         return 'Delivered';
       case OrderStatus.cancelled:
         return 'Cancelled';
-      }
+    }
   }
 
   @override

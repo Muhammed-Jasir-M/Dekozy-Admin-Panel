@@ -52,13 +52,22 @@ class ALoaders {
     WidgetsBinding.instance.addPostFrameCallback((_) => show());
   }
 
-  static hideSnackBar() =>
-      ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
+  static void hideSnackBar() {
+    final context = Get.context;
+    if (context == null) return;
+    ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+  }
 
-  static customToast({required message}) {
-    ScaffoldMessenger.of(Get.context!).showSnackBar(
+  static void customToast({required String message}) {
+    final context = Get.context;
+    if (context == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    messenger.showSnackBar(
       SnackBar(
-        width: 500,
+        width: screenWidth > 540 ? 500 : null,
         elevation: 0,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
@@ -68,14 +77,14 @@ class ALoaders {
           margin: const EdgeInsets.symmetric(horizontal: 30),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            color: AHelperFunctions.isDarkMode(Get.context!)
+            color: AHelperFunctions.isDarkMode(context)
                 ? AColors.darkerGrey.withValues(alpha: 0.9)
                 : AColors.grey.withValues(alpha: 0.9),
           ),
           child: Center(
             child: Text(
               message,
-              style: Theme.of(Get.context!).textTheme.labelLarge,
+              style: Theme.of(context).textTheme.labelLarge,
             ),
           ),
         ),

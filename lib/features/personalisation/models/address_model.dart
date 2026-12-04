@@ -55,17 +55,20 @@ class AddressModel {
   }
 
   factory AddressModel.fromMap(Map<String, dynamic> data) {
+    final rawDate = data['DateTime'];
     return AddressModel(
-      id: data['Id'] as String,
-      name: data['Name'] as String,
-      phoneNumber: data['PhoneNumber'] as String,
-      street: data['Street'] as String,
-      city: data['City'] as String,
-      state: data['State'] as String,
-      postalCode: data['PostalCode'] as String,
-      country: data['Country'] as String,
-      selectedAddress: data['SelectedAddress'] as bool,
-      dateTime: (data['DateTime'] as Timestamp).toDate(),
+      id: (data['Id'] ?? '').toString(),
+      name: (data['Name'] ?? '').toString(),
+      phoneNumber: (data['PhoneNumber'] ?? '').toString(),
+      street: (data['Street'] ?? '').toString(),
+      city: (data['City'] ?? '').toString(),
+      state: (data['State'] ?? '').toString(),
+      postalCode: (data['PostalCode'] ?? '').toString(),
+      country: (data['Country'] ?? '').toString(),
+      selectedAddress: data['SelectedAddress'] as bool? ?? false,
+      dateTime: rawDate is Timestamp
+          ? rawDate.toDate()
+          : (rawDate is DateTime ? rawDate : null),
     );
   }
 
@@ -76,17 +79,20 @@ class AddressModel {
       return AddressModel.empty();
     }
 
+    final rawDate = data['DateTime'];
     return AddressModel(
       id: snapshot.id,
-      name: data['Name'] ?? '',
-      phoneNumber: data['PhoneNumber'] ?? '',
-      street: data['Street'] ?? '',
-      city: data['City'] ?? '',
-      state: data['State'] ?? '',
-      postalCode: data['PostalCode'] ?? '',
-      country: data['Country'] ?? '',
-      selectedAddress: data['SelectedAddress'] as bool,
-      dateTime: (data['DateTime'] as Timestamp).toDate(),
+      name: (data['Name'] ?? '').toString(),
+      phoneNumber: (data['PhoneNumber'] ?? '').toString(),
+      street: (data['Street'] ?? '').toString(),
+      city: (data['City'] ?? '').toString(),
+      state: (data['State'] ?? '').toString(),
+      postalCode: (data['PostalCode'] ?? '').toString(),
+      country: (data['Country'] ?? '').toString(),
+      selectedAddress: data['SelectedAddress'] as bool? ?? false,
+      dateTime: rawDate is Timestamp
+          ? rawDate.toDate()
+          : (rawDate is DateTime ? rawDate : null),
     );
   }
 

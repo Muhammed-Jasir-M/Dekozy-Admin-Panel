@@ -17,10 +17,12 @@ class ProductBrand extends StatelessWidget {
     final controller = Get.put(CreateProductController());
     final brandController = Get.put(BrandController());
 
-    // Fetch alll brands if empty
-    if (brandController.allItems.isEmpty) {
-      brandController.fetchItems();
-    }
+    // Fetch all brands if empty
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (brandController.allItems.isEmpty && !brandController.isLoading.value) {
+        brandController.fetchData();
+      }
+    });
 
     return ARoundedContainer(
       child: Column(
@@ -35,10 +37,11 @@ class ProductBrand extends StatelessWidget {
             () => brandController.isLoading.value
                 ? const AShimmerEffect(width: double.infinity, height: 50)
                 : TypeAheadField(
+                    controller: controller.brandTextField,
                     builder: (context, ctr, focusNode) {
                       return TextFormField(
                         focusNode: focusNode,
-                        controller: controller.brandTextField = ctr,
+                        controller: ctr,
                         decoration: const InputDecoration(
                           border: OutlineInputBorder(),
                           labelText: 'Select Brand',
@@ -51,9 +54,11 @@ class ProductBrand extends StatelessWidget {
                       controller.brandTextField.text = suggestion.name;
                     },
                     suggestionsCallback: (pattern) {
-                      // Return filtered brand suggestions based on the search pattern
+                      final query = pattern.trim().toLowerCase();
                       return brandController.allItems
-                          .where((brand) => brand.name.contains(pattern))
+                          .where(
+                            (brand) => brand.name.toLowerCase().contains(query),
+                          )
                           .toList();
                     },
                     itemBuilder: (context, suggestion) =>

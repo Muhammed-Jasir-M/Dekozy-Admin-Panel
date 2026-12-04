@@ -26,7 +26,7 @@ class CustomerTable extends StatelessWidget {
             DataColumn2(
               label: const Text('Customer'),
               onSort: (columnIndex, ascending) =>
-                  controller.sortbyName(columnIndex, ascending),
+                  controller.sortByName(columnIndex, ascending),
             ),
             const DataColumn2(label: Text('Email')),
             const DataColumn2(label: Text('Phone Number')),

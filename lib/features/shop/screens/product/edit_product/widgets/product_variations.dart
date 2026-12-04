@@ -47,6 +47,7 @@ class ProductVariations extends StatelessWidget {
                   if (variationController.productVariations.isNotEmpty)
                     ListView.separated(
                       shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       itemCount: variationController.productVariations.length,
                       separatorBuilder: (_, __) =>
                           const SizedBox(height: ASizes.spaceBtwItems),
@@ -115,7 +116,8 @@ class ProductVariations extends StatelessWidget {
           children: [
             Expanded(
               child: TextFormField(
-                onChanged: (value) => variation.stock = int.parse(value),
+                onChanged: (value) =>
+                    variation.stock = int.tryParse(value) ?? 0,
                 controller: controller.stockControllersList[index][variation],
                 keyboardType: TextInputType.number,
                 inputFormatters: <TextInputFormatter>[
@@ -130,11 +132,13 @@ class ProductVariations extends StatelessWidget {
             const SizedBox(width: ASizes.spaceBtwInputFields),
             Expanded(
               child: TextFormField(
-                onChanged: (value) => variation.price = double.parse(value),
+                onChanged: (value) =>
+                    variation.price = double.tryParse(value) ?? 0.0,
                 controller: controller.priceControllersList[index][variation],
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}$'))
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))
                 ],
                 decoration: const InputDecoration(
                   labelText: 'Price',
@@ -145,12 +149,14 @@ class ProductVariations extends StatelessWidget {
             const SizedBox(width: ASizes.spaceBtwInputFields),
             Expanded(
               child: TextFormField(
-                onChanged: (value) => variation.salePrice = double.parse(value),
+                onChanged: (value) =>
+                    variation.salePrice = double.tryParse(value) ?? 0.0,
                 controller: controller.salePriceControllersList[index]
                     [variation],
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}$'))
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}$'))
                 ],
                 decoration: const InputDecoration(
                   labelText: 'Discounted Price',

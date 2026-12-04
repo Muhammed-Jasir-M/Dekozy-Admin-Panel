@@ -20,7 +20,13 @@ class CreateCategoryController extends GetxController {
   
   final formKey = GlobalKey<FormState>();
 
-  /// Method to Reset Fileds
+  @override
+  void onClose() {
+    name.dispose();
+    super.onClose();
+  }
+
+  /// Method to Reset Fields
   void resetFields() {
     selectedParent(CategoryModel.empty());
     loading(false);
@@ -44,7 +50,7 @@ class CreateCategoryController extends GetxController {
   }
 
   /// Register new Category
-  Future<void> createcategory() async {
+  Future<void> createCategory() async {
     try {
       // Start Loading
       AFullScreenLoader.popUpCircular();
@@ -72,8 +78,10 @@ class CreateCategoryController extends GetxController {
         parentId: selectedParent.value.id,
       );
 
-      newRecord.id =
-          await CategoryRepository.instance.createCategory(newRecord);
+      final repo = Get.isRegistered<CategoryRepository>()
+          ? CategoryRepository.instance
+          : Get.put(CategoryRepository());
+      newRecord.id = await repo.createCategory(newRecord);
 
       // Update All Data list
       CategoryController.instance.addItemToLists(newRecord);
@@ -83,6 +91,8 @@ class CreateCategoryController extends GetxController {
 
       // Remove Loader
       AFullScreenLoader.stopLoading();
+
+      Get.back();
 
       // Success Message & Redirect
       ALoaders.successSnackBar(

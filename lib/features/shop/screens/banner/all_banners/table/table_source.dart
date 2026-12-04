@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 
 import '../../../../../../utils/constants/colors.dart';
+import '../../../../../../utils/constants/image_strings.dart';
 import '../../../../../../utils/constants/sizes.dart';
 
 class BannerRows extends DataTableSource {
@@ -19,18 +20,27 @@ class BannerRows extends DataTableSource {
     final banner = controller.filteredItems[index];
 
     return DataRow2(
-      selected: controller.selectedRows[index],
+      selected: index < controller.selectedRows.length
+          ? controller.selectedRows[index]
+          : false,
       onTap: () => Get.toNamed(ARoutes.editBanner, arguments: banner),
-      onSelectChanged: (value) =>
-          controller.selectedRows[index] = value ?? false,
+      onSelectChanged: (value) {
+        if (index < controller.selectedRows.length) {
+          controller.selectedRows[index] = value ?? false;
+        }
+      },
       cells: [
         DataCell(
           ARoundedImage(
             width: 180,
             height: 100,
             padding: ASizes.sm,
-            image: banner.imageUrl,
-            imageType: ImageType.network,
+            image: banner.imageUrl.isNotEmpty
+                ? banner.imageUrl
+                : AImages.defaultImage,
+            imageType: banner.imageUrl.isNotEmpty
+                ? ImageType.network
+                : ImageType.asset,
             borderRadius: ASizes.borderRadiusMd,
             backgroundColor: AColors.primaryBackground,
           ),
@@ -45,7 +55,7 @@ class BannerRows extends DataTableSource {
           ATableActionButtons(
             onEditPressed: () =>
                 Get.toNamed(ARoutes.editBanner, arguments: banner),
-            onDeletePressed: () => controller.confrimAndDeleteItem(banner),
+            onDeletePressed: () => controller.confirmAndDeleteItem(banner),
           ),
         ),
       ],

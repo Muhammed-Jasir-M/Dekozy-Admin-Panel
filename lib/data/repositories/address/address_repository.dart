@@ -9,7 +9,7 @@ class AddressRepository extends GetxController {
   final _db = FirebaseFirestore.instance;
 
   /// Fetch user addresses from firebase based on userId
-  Future<List<AddressModel>> fecthUserAddresses(String userId) async {
+  Future<List<AddressModel>> fetchUserAddresses(String userId) async {
     try {
       // Query firestore collection to get user address
       final result = await _db
@@ -31,7 +31,8 @@ class AddressRepository extends GetxController {
   /// Clear the "Selected" field for all addresses
   Future<void> updateSelectedField(String addressId, bool selected) async {
     try {
-      final userId = AuthenticationRepository.instance.authUser!.uid;
+      final userId = AuthenticationRepository.instance.authUser?.uid;
+      if (userId == null) throw 'User is not authenticated.';
       await _db
           .collection('Users')
           .doc(userId)
@@ -43,10 +44,11 @@ class AddressRepository extends GetxController {
     }
   }
 
-  /// Store new User order
+  /// Store new User address
   Future<String> addAddress(AddressModel address) async {
     try {
-      final userId = AuthenticationRepository.instance.authUser!.uid;
+      final userId = AuthenticationRepository.instance.authUser?.uid;
+      if (userId == null) throw 'User is not authenticated.';
 
       final currentAddress = await _db
           .collection('Users')

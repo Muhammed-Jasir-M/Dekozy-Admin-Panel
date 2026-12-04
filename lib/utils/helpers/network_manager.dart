@@ -35,12 +35,15 @@ class NetworkManager extends GetxController {
   Future<bool> isConnected() async {
     try {
       final result = await _connectivity.checkConnectivity();
-      if (result.any((element) => element == ConnectivityResult.none)) {
+      if (result.isEmpty ||
+          result.every((element) => element == ConnectivityResult.none)) {
         return false;
       } else {
         return true;
       }
     } on PlatformException catch (_) {
+      return false;
+    } catch (_) {
       return false;
     }
   }

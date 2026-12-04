@@ -1,7 +1,7 @@
 import 'dart:core';
+import 'package:aura_kart_admin_panel/features/shop/models/brand_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/product_category_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/product_model.dart';
-import 'package:aura_kart_admin_panel/utils/exceptions/firebase_auth_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/format_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/platform_exceptions.dart';
@@ -12,7 +12,7 @@ import 'package:get/get.dart';
 class ProductRepository extends GetxController {
   static ProductRepository get instance => Get.find();
 
-  // Firebase Instance for Databse Interaction
+  // Firebase Instance for Database Interaction
   final _db = FirebaseFirestore.instance;
 
   /// Create Product
@@ -21,7 +21,7 @@ class ProductRepository extends GetxController {
       final result = await _db.collection('Products').add(product.toJson());
       return result.id;
     } on FirebaseException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -56,7 +56,27 @@ class ProductRepository extends GetxController {
     } on FirebaseException catch (e) {
       throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
-      throw const FormatException();
+      throw const AFormatException();
+    } on PlatformException catch (e) {
+      throw APlatformException(e.code).message;
+    } catch (e) {
+      throw 'Something went wrong!. Please try again';
+    }
+  }
+
+  /// Update embedded Brand info on products belonging to [brand]
+  Future<void> updateBrandInProducts(BrandModel brand) async {
+    try {
+      final snapshot = await _db
+          .collection('Products')
+          .where('Brand.Id', isEqualTo: brand.id)
+          .get();
+
+      for (final doc in snapshot.docs) {
+        await doc.reference.update({'Brand': brand.toJson()});
+      }
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       throw APlatformException(e.code).message;
     } catch (e) {

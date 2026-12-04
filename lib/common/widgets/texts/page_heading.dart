@@ -15,8 +15,14 @@ class APageHeading extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(heading, style: Theme.of(context).textTheme.headlineLarge),
-        rightSideWidget ?? const SizedBox(),
+        Flexible(
+          child: Text(
+            heading,
+            style: Theme.of(context).textTheme.headlineLarge,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (rightSideWidget != null) rightSideWidget!,
       ],
     );
   }

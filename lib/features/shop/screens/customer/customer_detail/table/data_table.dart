@@ -15,7 +15,7 @@ class CustomerOrderTable extends StatelessWidget {
 
     return Obx(
       () {
-        Text(controller.filteredCustomerOrers.length.toString());
+        Text(controller.filteredCustomerOrders.length.toString());
         Text(controller.selectedRows.length.toString());
 
         return APaginatedDataTable(

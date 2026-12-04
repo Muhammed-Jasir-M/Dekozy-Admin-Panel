@@ -22,12 +22,12 @@ class ACloudHelperFunctions {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (!snapshot.hasData || snapshot.data == null) {
-      return const Center(child: Text('No Data Found!'));
-    }
-
     if (snapshot.hasError) {
       return const Center(child: Text('Something went wrong.'));
+    }
+
+    if (!snapshot.hasData || snapshot.data == null) {
+      return const Center(child: Text('No Data Found!'));
     }
 
     return null;
@@ -51,17 +51,33 @@ class ACloudHelperFunctions {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
-      if (nothingFound != null) return nothingFound;
-      return const Center(child: Text('No Data Found!'));
-    }
-
     if (snapshot.hasError) {
       if (error != null) return error;
       return const Center(child: Text('Something went wrong.'));
     }
 
+    if (!snapshot.hasData || snapshot.data == null || snapshot.data!.isEmpty) {
+      if (nothingFound != null) return nothingFound;
+      return const Center(child: Text('No Data Found!'));
+    }
+
     return null;
+  }
+
+  static String resolveCloudinaryResourceType(ImageModel image) {
+    final type = (image.contentType ?? '').toLowerCase();
+    final mime = (image.mimeType ?? '').toLowerCase();
+    if (type == 'image' || type.startsWith('image/') || mime.startsWith('image/')) {
+      return 'image';
+    }
+    if (type == 'raw' ||
+        type.startsWith('model/') ||
+        mime.startsWith('model/') ||
+        image.filename.toLowerCase().endsWith('.glb') ||
+        image.filename.toLowerCase().endsWith('.gltf')) {
+      return 'raw';
+    }
+    return 'image';
   }
 
   /// Upload any Image using Uint8List
@@ -73,6 +89,9 @@ class ACloudHelperFunctions {
   }) async {
     try {
       final cloudinaryCloudName = APIConstants.cloudinaryCloudName;
+      if (cloudinaryCloudName.isEmpty) {
+        throw const ACloudinaryException('invalid_credentials');
+      }
 
       final resourceType = mimeType.startsWith('image/') ? 'image' : 'raw';
 
@@ -124,16 +143,22 @@ class ACloudHelperFunctions {
   Future<void> deleteImageFileFromCloudinary(ImageModel image) async {
     try {
       final cloudinaryCloudName = APIConstants.cloudinaryCloudName;
+      if (cloudinaryCloudName.isEmpty) {
+        throw const ACloudinaryException('invalid_credentials');
+      }
 
-      final resourceType = image.contentType!;
+      final publicId = image.publicId ?? '';
+      if (publicId.isEmpty) {
+        throw const ACloudinaryException('resource_not_found');
+      }
+
+      final resourceType = resolveCloudinaryResourceType(image);
 
       final deleteUrl = APIConstants.getCloudinaryDeleteUrl(cloudinaryCloudName, resourceType);
 
       final uri = Uri.parse(deleteUrl);
 
       final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-
-      final publicId = image.publicId;
 
       final signatureString =
           'public_id=$publicId&timestamp=$timestamp${APIConstants.cloudinaryApiSecret}';

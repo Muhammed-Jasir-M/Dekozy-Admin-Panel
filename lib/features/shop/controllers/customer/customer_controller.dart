@@ -13,14 +13,17 @@ class CustomerController extends ABaseController<UserModel> {
     return await _customerRepository.getAllUsers();
   }
 
-  void sortbyName(int sortColumnIndex, bool ascending) {
+  void sortByName(int sortColumnIndex, bool ascending) {
     sortByProperty(sortColumnIndex, ascending,
-        (UserModel o) => o.fullName.toString().toLowerCase());
+        (UserModel o) => o.fullName.toLowerCase());
   }
 
   @override
   bool containsSearchQuery(UserModel item, String query) {
-    return item.fullName.toLowerCase().contains(query.toLowerCase());
+    final lower = query.toLowerCase();
+    return item.fullName.toLowerCase().contains(lower) ||
+        item.email.toLowerCase().contains(lower) ||
+        item.phoneNumber.toLowerCase().contains(lower);
   }
 
   @override

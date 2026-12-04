@@ -50,6 +50,26 @@ class ImageModel {
   String get createdAtFormatted => AFormatter.formatDate(createdAt);
   String get updatedAtFormatted => AFormatter.formatDate(updatedAt);
 
+  bool get isImage {
+    final type = (contentType ?? '').toLowerCase();
+    final mime = (mimeType ?? '').toLowerCase();
+    if (type == 'image' || type.startsWith('image/') || mime.startsWith('image/')) {
+      return true;
+    }
+    if (type == 'raw' || type.startsWith('model/') || mime.startsWith('model/')) {
+      return false;
+    }
+    final lowerName = filename.toLowerCase();
+    return !(lowerName.endsWith('.glb') || lowerName.endsWith('.gltf'));
+  }
+
+  static DateTime? _parseDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
   /// Convert to Json to Store in DB
   Map<String, dynamic> toJson() {
     return {
@@ -79,12 +99,9 @@ class ImageModel {
         folder: data['folder'] ?? '',
         publicId: data['publicId'] ?? '',
         filename: data['filename'] ?? '',
-        // fullPath: data['fullPath'] ?? '',
-        sizeBytes: data['sizeBytes'] ?? 0,
-        createdAt:
-            data.containsKey('createdAt') ? data['createdAt']?.toDate() : null,
-        updatedAt:
-            data.containsKey('updatedAt') ? data['updatedAt']?.toDate() : null,
+        sizeBytes: (data['sizeBytes'] as num?)?.toInt() ?? 0,
+        createdAt: _parseDate(data['createdAt']),
+        updatedAt: _parseDate(data['updatedAt']),
         contentType: data['contentType'] ?? '',
         mediaCategory: data['mediaCategory'] ?? '',
         mimeType: data['mimeType'] ?? '',
@@ -94,6 +111,17 @@ class ImageModel {
       return ImageModel.empty();
     }
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! ImageModel) return false;
+    if (id.isNotEmpty && other.id.isNotEmpty) return id == other.id;
+    return url.isNotEmpty && url == other.url;
+  }
+
+  @override
+  int get hashCode => id.isNotEmpty ? id.hashCode : url.hashCode;
 
   // Map Cloudinary Storage Data
   factory ImageModel.fromCloudinaryResponse(

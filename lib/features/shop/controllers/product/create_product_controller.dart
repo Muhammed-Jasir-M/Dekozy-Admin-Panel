@@ -12,6 +12,7 @@ import 'package:aura_kart_admin_panel/utils/helpers/network_manager.dart';
 import 'package:aura_kart_admin_panel/utils/popups/full_screen_loader.dart';
 import 'package:aura_kart_admin_panel/utils/popups/loaders.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -45,11 +46,22 @@ class CreateProductController extends GetxController {
   final Rx<BrandModel?> selectedBrand = Rx<BrandModel?>(null);
   final RxList<CategoryModel> selectedCategories = <CategoryModel>[].obs;
 
-  // Flags for traciing different tasks
+  // Flags for tracing different tasks
   RxBool thumbnailUploader = false.obs;
   RxBool additionalImagesUploader = false.obs;
   RxBool productDataUploader = false.obs;
   RxBool categoriesRelationshipUploader = false.obs;
+
+  @override
+  void onClose() {
+    title.dispose();
+    stock.dispose();
+    price.dispose();
+    salePrice.dispose();
+    description.dispose();
+    brandTextField.dispose();
+    super.onClose();
+  }
 
   // Functions for creating a new product
   Future<void> createProduct() async {
@@ -80,15 +92,19 @@ class CreateProductController extends GetxController {
       // Check if a brand is selected
       if (selectedBrand.value == null) throw 'Select Brand for this product';
 
+      final variationController = Get.put(ProductVariationController());
+      final attributesController = Get.put(ProductAttributesController());
+      final imagesController = Get.put(ProductImagesController());
+
       // Check variation data if ProductType = Variable
       if (productType.value == ProductType.variable &&
-          ProductVariationController.instance.productVariations.isEmpty) {
+          variationController.productVariations.isEmpty) {
         throw 'There are no variations for the Product Type Variable. Create some variations or change the Product Type';
       }
 
       if (productType.value == ProductType.variable) {
         final variationCheckFailed =
-            ProductVariationController.instance.productVariations.any((e) =>
+            variationController.productVariations.any((e) =>
                 e.price.isNaN ||
                 e.stock.isNaN ||
                 e.price < 0 ||
@@ -104,8 +120,8 @@ class CreateProductController extends GetxController {
 
       // Upload Product Thumbnail Image
       thumbnailUploader.value = true;
-      final imagesController = ProductImagesController.instance;
-      if (imagesController.selectedThumbnailImageUrl.value == null) {
+      if (imagesController.selectedThumbnailImageUrl.value == null ||
+          imagesController.selectedThumbnailImageUrl.value!.isEmpty) {
         throw 'Select a Thumbnail Image for the Product';
       }
 
@@ -113,27 +129,26 @@ class CreateProductController extends GetxController {
       additionalImagesUploader.value = true;
 
       // Product Variation Images
-      final variations = ProductVariationController.instance.productVariations;
+      final variations = variationController.productVariations.toList();
       if (productType.value == ProductType.single && variations.isNotEmpty) {
-        // If admin added variations & then changed the Product Type, remove all varaitions
-        ProductVariationController.instance.resetAllValues();
-        variations.value = [];
+        // If admin added variations & then changed the Product Type, remove all variations
+        variationController.resetAllValues();
+        variations.clear();
       }
 
       // Map Product Data to ProductModel
       final newRecord = ProductModel(
         id: '',
         sku: '',
-        productAttributes:
-            ProductAttributesController.instance.productAttributes,
+        productAttributes: attributesController.productAttributes.toList(),
         date: DateTime.now(),
-        isFeatured: true,
+        isFeatured: productVisibility.value == ProductVisibility.published,
         title: title.text.trim(),
         brand: selectedBrand.value,
         productVariations: variations,
         stock: int.tryParse(stock.text.trim()) ?? 0,
         price: double.tryParse(price.text.trim()) ?? 0,
-        images: imagesController.additionalProductImageUrls,
+        images: imagesController.additionalProductImageUrls.toList(),
         salePrice: double.tryParse(salePrice.text.trim()) ?? 0,
         thumbnail: imagesController.selectedThumbnailImageUrl.value ?? '',
         armodel: imagesController.selectedArModelUrl.value ?? '',
@@ -143,7 +158,7 @@ class CreateProductController extends GetxController {
 
       // Call repository to create new Product
       productDataUploader.value = true;
-      newRecord.id = await ProductRepository.instance.createProduct(newRecord);
+      newRecord.id = await productRepository.createProduct(newRecord);
 
       // Register product categories if any
       if (selectedCategories.isNotEmpty) {
@@ -156,13 +171,14 @@ class CreateProductController extends GetxController {
           final productCategory = ProductCategoryModel(
               productId: newRecord.id, categoryId: category.id);
 
-          await ProductRepository.instance
-              .createProductCategory(productCategory);
+          await productRepository.createProductCategory(productCategory);
         }
       }
 
       // Update Product List
-      ProductController.instance.addItemToLists(newRecord);
+      if (Get.isRegistered<ProductController>()) {
+        ProductController.instance.addItemToLists(newRecord);
+      }
 
       // Reset Form Values
       resetValues();
@@ -182,7 +198,7 @@ class CreateProductController extends GetxController {
   void resetValues() {
     isLoading.value = false;
     productType.value = ProductType.single;
-    productVisibility.value = ProductVisibility.hidden;
+    productVisibility.value = ProductVisibility.published;
     stockPriceFormKey.currentState?.reset();
     titleDescriptionFormKey.currentState?.reset();
     title.clear();
@@ -193,8 +209,12 @@ class CreateProductController extends GetxController {
     selectedBrand.value = null;
     brandTextField.clear();
     selectedCategories.clear();
-    ProductAttributesController.instance.resetProductAttributes();
-    ProductVariationController.instance.resetAllValues();
+    Get.put(ProductAttributesController()).resetProductAttributes();
+    Get.put(ProductVariationController()).resetAllValues();
+    final imagesController = Get.put(ProductImagesController());
+    imagesController.selectedThumbnailImageUrl.value = null;
+    imagesController.selectedArModelUrl.value = null;
+    imagesController.additionalProductImageUrls.clear();
 
     // Reset Upload Flags
     thumbnailUploader.value = false;
@@ -213,7 +233,14 @@ class CreateProductController extends GetxController {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Lottie.asset(AImages.uploadingAnimation, height: 200, width: 200),
+              SizedBox(
+                height: 200,
+                width: 200,
+                child: kIsWeb
+                    ? const Center(child: CircularProgressIndicator())
+                    : Lottie.asset(AImages.uploadingAnimation,
+                        height: 200, width: 200),
+              ),
               const SizedBox(height: ASizes.spaceBtwItems),
 
               // Checkboxes
@@ -287,6 +314,7 @@ class CreateProductController extends GetxController {
   // Function to show completion dialog
   void showCompletionDialog() {
     Get.dialog(
+      barrierDismissible: false,
       AlertDialog(
         title: const Text('Congratulations!'),
         actions: [
@@ -302,15 +330,23 @@ class CreateProductController extends GetxController {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Lottie.asset(AImages.uploadingCompletedAnimation,
-                height: 200, width: 200),
+            SizedBox(
+              height: 200,
+              width: 200,
+              child: kIsWeb
+                  ? const Icon(Icons.check_circle,
+                      color: Colors.green, size: 120)
+                  : Lottie.asset(AImages.uploadingCompletedAnimation,
+                      height: 200, width: 200),
+            ),
             const SizedBox(height: ASizes.spaceBtwItems),
             Text(
               'Congratulations!',
               style: Theme.of(Get.context!).textTheme.headlineSmall,
             ),
             const SizedBox(height: ASizes.spaceBtwItems),
-            Center(child: Text('Your product has been successfully created')),
+            const Center(
+                child: Text('Your product has been successfully created')),
           ],
         ),
       ),

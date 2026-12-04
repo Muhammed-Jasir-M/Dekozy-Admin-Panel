@@ -62,6 +62,10 @@ class EditBannerController extends GetxController {
         return;
       }
 
+      if (imageURL.value.isEmpty) {
+        throw 'Please select a banner image';
+      }
+
       // Is Data Updated
       if (banner.imageUrl != imageURL.value ||
           banner.targetScreen != targetScreen.value ||
@@ -81,6 +85,8 @@ class EditBannerController extends GetxController {
 
       // Remove Loader
       AFullScreenLoader.stopLoading();
+
+      Get.back();
 
       // Success Message and Redirect
       ALoaders.successSnackBar(

@@ -17,9 +17,16 @@ class OrderDetailController extends GetxController {
       // Show loader while loading data
       loading.value = true;
 
-      // Fetch customer orders and addresses
-      final user =
-          await UserRepository.instance.fetchUserDetails(order.value.userId);
+      if (order.value.userId.isEmpty) {
+        customer.value = UserModel.empty();
+        return;
+      }
+
+      // Fetch customer details
+      final userRepository = Get.isRegistered<UserRepository>()
+          ? UserRepository.instance
+          : Get.put(UserRepository());
+      final user = await userRepository.fetchUserDetails(order.value.userId);
 
       customer.value = user;
     } catch (e) {

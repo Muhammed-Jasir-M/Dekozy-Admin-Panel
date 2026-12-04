@@ -45,14 +45,15 @@ class UserModel {
   static List<String> nameParts(String fullName) => fullName.split(" ");
 
   // Static function to generate username from fullname.
-  static String generateUsername(fullName) {
-    List<String> nameParts = fullName.split(" ");
-    String firstName = nameParts[0].toLowerCase();
-    String lastName = nameParts.length > 1 ? nameParts[1].toLowerCase() : "";
+  static String generateUsername(String fullName) {
+    final nameParts =
+        fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (nameParts.isEmpty) return 'dekozy_user';
+    final firstName = nameParts[0].toLowerCase();
+    final lastName = nameParts.length > 1 ? nameParts[1].toLowerCase() : "";
 
-    String camelCaseUsername = "$firstName$lastName";
-    String usernameWithPrefix = "dekozy_$camelCaseUsername";
-    return usernameWithPrefix;
+    final camelCaseUsername = "$firstName$lastName";
+    return "dekozy_$camelCaseUsername";
   }
 
   // Static function to create an empty user model.
@@ -82,36 +83,44 @@ class UserModel {
     };
   }
 
-  // Factory method to create a UserModel form a Firebase document snapshot.
+  static DateTime? _parseDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
+  // Factory method to create a UserModel from a Firebase document snapshot.
   factory UserModel.fromSnapshot(
       DocumentSnapshot<Map<String, dynamic>> document) {
     final data = document.data();
     if (data != null) {
       return UserModel(
         id: document.id,
-        firstName: data.containsKey('FirstName') ? data['FirstName'] ?? '' : '',
-        lastName: data.containsKey('LastName') ? data['LastName'] ?? '' : '',
-        username: data.containsKey('Username') ? data['Username'] ?? '' : '',
-        email: data.containsKey('Email') ? data['Email'] ?? '' : '',
-        phoneNumber:
-            data.containsKey('PhoneNumber') ? data['PhoneNumber'] ?? '' : '',
-        profilePicture: data.containsKey('ProfilePicture')
-            ? data['ProfilePicture'] ?? ''
-            : '',
-        role: data.containsKey('Role')
-            ? (data['Role'] ?? AppRole.user) == AppRole.admin.name.toString()
-                ? AppRole.admin
-                : AppRole.user
+        firstName: data['FirstName']?.toString() ?? '',
+        lastName: data['LastName']?.toString() ?? '',
+        username: data['Username']?.toString() ?? '',
+        email: data['Email']?.toString() ?? '',
+        phoneNumber: data['PhoneNumber']?.toString() ?? '',
+        profilePicture: data['ProfilePicture']?.toString() ?? '',
+        role: (data['Role']?.toString().toLowerCase() == AppRole.admin.name)
+            ? AppRole.admin
             : AppRole.user,
-        createdAt: data.containsKey('CreatedAt')
-            ? data['CreatedAt']?.toDate() ?? DateTime.now()
-            : DateTime.now(),
-        updatedAt: data.containsKey('UpdatedAt')
-            ? data['UpdatedAt']?.toDate() ?? DateTime.now()
-            : DateTime.now(),
+        createdAt: _parseDate(data['CreatedAt']),
+        updatedAt: _parseDate(data['UpdatedAt']),
       );
     } else {
       return UserModel.empty();
     }
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! UserModel) return false;
+    return (id ?? '').isNotEmpty && id == other.id;
+  }
+
+  @override
+  int get hashCode => (id ?? '').isNotEmpty ? id.hashCode : super.hashCode;
 }

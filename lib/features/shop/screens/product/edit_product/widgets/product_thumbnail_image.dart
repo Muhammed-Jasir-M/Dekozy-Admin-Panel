@@ -38,19 +38,21 @@ class ProductThumbnailImage extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Obx(
-                          () => ARoundedImage(
+                        child: Obx(() {
+                          final imageUrl =
+                              controller.selectedThumbnailImageUrl.value;
+                          final hasImage =
+                              imageUrl != null && imageUrl.isNotEmpty;
+                          return ARoundedImage(
                             width: 220,
                             height: 220,
-                            image: controller.selectedThumbnailImageUrl.value ??
-                                AImages.defaultSingleImageIcon,
+                            image: hasImage
+                                ? imageUrl
+                                : AImages.defaultSingleImageIcon,
                             imageType:
-                                controller.selectedThumbnailImageUrl.value ==
-                                        null
-                                    ? ImageType.asset
-                                    : ImageType.network,
-                          ),
-                        ),
+                                hasImage ? ImageType.network : ImageType.asset,
+                          );
+                        }),
                       ),
                     ],
                   ),

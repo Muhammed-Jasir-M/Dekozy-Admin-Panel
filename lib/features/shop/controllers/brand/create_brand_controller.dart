@@ -23,10 +23,16 @@ class CreateBrandController extends GetxController {
 
   final formKey = GlobalKey<FormState>();
 
-  /// Toggle Category Seleciton
+  @override
+  void onClose() {
+    name.dispose();
+    super.onClose();
+  }
+
+  /// Toggle Category Selection
   void toggleSelection(CategoryModel category) {
-    if (selectedCategories.contains(category)) {
-      selectedCategories.remove(category);
+    if (selectedCategories.any((c) => c.id == category.id)) {
+      selectedCategories.removeWhere((c) => c.id == category.id);
     } else {
       selectedCategories.add(category);
     }
@@ -85,7 +91,10 @@ class CreateBrandController extends GetxController {
       );
 
       // Call repository to create New Brand
-      newRecord.id = await BrandRepository.instance.createBrand(newRecord);
+      final repo = Get.isRegistered<BrandRepository>()
+          ? BrandRepository.instance
+          : Get.put(BrandRepository());
+      newRecord.id = await repo.createBrand(newRecord);
 
       // Register brand categories if any
       if (selectedCategories.isNotEmpty) {
@@ -101,7 +110,7 @@ class CreateBrandController extends GetxController {
             categoryId: category.id,
             id: '',
           );
-          await BrandRepository.instance.createBrandCategory(brandCategory);
+          await repo.createBrandCategory(brandCategory);
         }
         newRecord.brandCategories ??= [];
         newRecord.brandCategories!.addAll(selectedCategories);
@@ -116,7 +125,9 @@ class CreateBrandController extends GetxController {
       // Remove Loader
       AFullScreenLoader.stopLoading();
 
-      // Succes Messege and Redirect
+      Get.back();
+
+      // Success Message and Redirect
       ALoaders.successSnackBar(
           title: 'Congratulations', message: 'New Record has been added.');
     } catch (e) {

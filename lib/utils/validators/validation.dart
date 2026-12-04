@@ -1,7 +1,7 @@
 class AValidator {
   /// Empty text validation
   static String? validateEmptyText(String? fieldName, String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return '$fieldName is required.';
     }
     return null;
@@ -9,13 +9,13 @@ class AValidator {
 
   /// Email validation
   static String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Email is required.';
     }
 
     // Regular expression for email validation
-    final emailRegExp = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!emailRegExp.hasMatch(value)) {
+    final emailRegExp = RegExp(r'^[\w.+\-]+@([\w\-]+\.)+[\w\-]{2,}$');
+    if (!emailRegExp.hasMatch(value.trim())) {
       return 'Invalid email address.';
     }
 

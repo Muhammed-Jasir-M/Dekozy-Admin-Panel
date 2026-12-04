@@ -18,13 +18,11 @@ class ADeviceUtils {
   }
 
   static bool isLandscapeOrientation(BuildContext context) {
-    final viewInsets = View.of(context).viewInsets;
-    return viewInsets.bottom == 0;
+    return MediaQuery.of(context).orientation == Orientation.landscape;
   }
 
   static bool isPortraitOrientation(BuildContext context) {
-    final viewInsets = View.of(context).viewInsets;
-    return viewInsets.bottom != 0;
+    return MediaQuery.of(context).orientation == Orientation.portrait;
   }
 
   static void setFullScreen(bool enable) {
@@ -91,6 +89,7 @@ class ADeviceUtils {
   }
 
   static Future<bool> hasInternetConnection() async {
+    if (kIsWeb) return true;
     try {
       final result = await InternetAddress.lookup('example.com');
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
@@ -100,11 +99,11 @@ class ADeviceUtils {
   }
 
   static bool isIOS() {
-    return Platform.isIOS;
+    return !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
   }
 
   static bool isAndroid() {
-    return Platform.isAndroid;
+    return !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   }
 
   static bool isDesktopScreen(BuildContext context) {

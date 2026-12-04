@@ -1,9 +1,9 @@
+import 'package:aura_kart_admin_panel/data/repositories/authentication/authentication_repository.dart';
 import 'package:aura_kart_admin_panel/features/media/controller/media_controller.dart';
 import 'package:aura_kart_admin_panel/features/media/models/image_model.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/models/user_model.dart';
 import 'package:aura_kart_admin_panel/data/repositories/user/user_repository.dart';
 import 'package:aura_kart_admin_panel/utils/helpers/network_manager.dart';
-import 'package:aura_kart_admin_panel/utils/popups/full_screen_loader.dart';
 import 'package:aura_kart_admin_panel/utils/popups/loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -20,29 +20,47 @@ class UserController extends GetxController {
   final lastNameController = TextEditingController();
   final phoneController = TextEditingController();
 
-  // dependenciues
+  // dependencies
   final userRepository = Get.put(UserRepository());
 
   @override
   void onInit() {
-    fetchUserDetails();
+    if (AuthenticationRepository.instance.isAuthenticated) {
+      fetchUserDetails();
+    }
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    firstNameController.dispose();
+    lastNameController.dispose();
+    phoneController.dispose();
+    super.onClose();
+  }
+
+  void _syncTextControllers(UserModel userData) {
+    firstNameController.text = userData.firstName;
+    lastNameController.text = userData.lastName;
+    phoneController.text = userData.phoneNumber;
   }
 
   /// Fetch user details from the repository
   Future<UserModel> fetchUserDetails() async {
     try {
       loading.value = true;
-      final user = await userRepository.fetchAdminDetails();
-      this.user.value = user;
-      loading.value = false;
-      return user;
+      final fetchedUser = await userRepository.fetchAdminDetails();
+      user.value = fetchedUser;
+      _syncTextControllers(fetchedUser);
+      return fetchedUser;
     } catch (e) {
       ALoaders.errorSnackBar(
         title: 'Whoops! Something went wrong.',
         message: e.toString(),
       );
       return UserModel.empty();
+    } finally {
+      loading.value = false;
     }
   }
 
@@ -56,57 +74,59 @@ class UserController extends GetxController {
 
       // handles the selected images
       if (selectedImages != null && selectedImages.isNotEmpty) {
-        // set the selected image to the main or perform any other ction
         ImageModel selectedImage = selectedImages.first;
 
         // update profile in firestore
         await userRepository
             .updateSingleField({'ProfilePicture': selectedImage.url});
 
-        // update the main image using the slectedimage
+        // update the main image using the selectedImage
         user.value.profilePicture = selectedImage.url;
         user.refresh();
         ALoaders.successSnackBar(
-            title: 'Congratulatons',
-            message: 'Your profile picture has beeen updated');
+            title: 'Congratulations',
+            message: 'Your profile picture has been updated');
       }
-      loading.value = false;
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+    } finally {
+      loading.value = false;
     }
   }
 
   void updateUserInformation() async {
     try {
-      loading.value = true;
-
       // check internet connectivity
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
-        AFullScreenLoader.stopLoading();
+        ALoaders.warningSnackBar(
+          title: 'No Internet',
+          message: 'Please check your internet connection and try again.',
+        );
         return;
       }
 
       // form validation
       if (!formKey.currentState!.validate()) {
-        AFullScreenLoader.stopLoading();
         return;
       }
+
+      loading.value = true;
 
       user.value.firstName = firstNameController.text.trim();
       user.value.lastName = lastNameController.text.trim();
       user.value.phoneNumber = phoneController.text.trim();
+      user.value.updatedAt = DateTime.now();
 
       await userRepository.updateUserDetails(user.value);
       user.refresh();
 
-      loading.value = false;
       ALoaders.successSnackBar(
-          title: 'Congratulatons', message: 'Your profile has been updated');
+          title: 'Congratulations', message: 'Your profile has been updated');
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(title: 'Uh Oh', message: e.toString());
+    } finally {
+      loading.value = false;
     }
   }
 }

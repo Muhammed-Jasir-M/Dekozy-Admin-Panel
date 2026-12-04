@@ -19,11 +19,11 @@ class BrandCategoryModel {
   }
 
   factory BrandCategoryModel.fromSnapshot(DocumentSnapshot snapshot) {
-    final data = snapshot.data() as Map<String, dynamic>;
+    final data = snapshot.data() as Map<String, dynamic>? ?? {};
     return BrandCategoryModel(
       id: snapshot.id,
-      brandId: data['brandId'] as String,
-      categoryId: data['categoryId'] as String,
+      brandId: (data['brandId'] ?? '').toString(),
+      categoryId: (data['categoryId'] ?? '').toString(),
     );
   }
 }

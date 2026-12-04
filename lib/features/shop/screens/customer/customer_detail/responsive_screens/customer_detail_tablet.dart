@@ -21,8 +21,7 @@ class CustomerDetailTabletScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(CustomerDetailController());
-    controller.customer.value = customer;
+    final controller = CustomerDetailController.instance;
 
     return Scaffold(
       body: SingleChildScrollView(

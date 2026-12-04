@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:aura_kart_admin_panel/features/shop/models/brand_category_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/brand_model.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
@@ -10,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 class BrandRepository extends GetxController {
-  //  singleton instance of the BrandRepositiory
+  // singleton instance of the BrandRepository
   static BrandRepository get instance => Get.find();
 
   // Firebase Firestore Instance
@@ -24,11 +22,9 @@ class BrandRepository extends GetxController {
           snapshot.docs.map((e) => BrandModel.fromSnapshot(e)).toList();
       return result;
     } on FirebaseException catch (e) {
-      throw e.message!;
-    } on SocketException catch (e) {
-      throw e.message;
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
-      throw e.message!;
+      throw APlatformException(e.code).message;
     } catch (e) {
       throw 'Something went wrong!. Please try again';
     }
@@ -43,11 +39,9 @@ class BrandRepository extends GetxController {
           .toList();
       return brandCategories;
     } on FirebaseException catch (e) {
-      throw e.message!;
-    } on SocketException catch (e) {
-      throw e.message;
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
-      throw e.message!;
+      throw APlatformException(e.code).message;
     } catch (e) {
       throw 'Something went wrong!. Please try again';
     }
@@ -69,11 +63,9 @@ class BrandRepository extends GetxController {
 
       return brandCategories;
     } on FirebaseException catch (e) {
-      throw e.message!;
-    } on SocketException catch (e) {
-      throw e.message;
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
-      throw e.message!;
+      throw APlatformException(e.code).message;
     } catch (e) {
       throw 'Something went wrong!. Please try again';
     }
@@ -139,7 +131,7 @@ class BrandRepository extends GetxController {
         }
 
         final brandCatgoriesSnapshot = await _db
-            .collection('Brandcategory')
+            .collection('BrandCategory')
             .where('brandId', isEqualTo: brand.id)
             .get();
 

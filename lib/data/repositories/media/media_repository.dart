@@ -1,19 +1,19 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:aura_kart_admin_panel/features/media/models/image_model.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/cloudinary_exceptions.dart';
+import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
+import 'package:aura_kart_admin_panel/utils/helpers/cloud_helper_functions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:crypto/crypto.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import '../../../utils/constants/api_constants.dart';
 import '../../../utils/constants/enums.dart';
-import '../../../utils/exceptions/firebase_auth_exceptions.dart';
 import '../../../utils/exceptions/platform_exceptions.dart';
+import '../../../utils/logging/logger.dart';
 
 class MediaRepository {
   static MediaRepository get instance => Get.find();
@@ -29,6 +29,9 @@ class MediaRepository {
   }) async {
     try {
       final cloudinaryCloudName = APIConstants.cloudinaryCloudName;
+      if (cloudinaryCloudName.isEmpty) {
+        throw const ACloudinaryException('invalid_credentials');
+      }
 
       final resourceType = mimeType.startsWith('image/') ? 'image' : 'raw';
 
@@ -59,7 +62,9 @@ class MediaRepository {
         final responseBody = await response.stream.bytesToString();
         final jsonResponse = jsonDecode(responseBody);
 
-        if (kDebugMode) print("Cloudinary Response: $jsonResponse");
+        if (kDebugMode) {
+          ALoggerHelper.debug("Cloudinary Response: $jsonResponse");
+        }
 
         // Create the ImageModel from the response
         return ImageModel.fromCloudinaryResponse(
@@ -73,10 +78,10 @@ class MediaRepository {
         throw Exception('Failed to upload image: $error');
       }
     } on ACloudinaryException catch (e) {
-      if (kDebugMode) print(e.toString());
+      if (kDebugMode) ALoggerHelper.error(e.toString());
       throw ACloudinaryException(e.code).message;
     } catch (e) {
-      if (kDebugMode) print(e.toString());
+      if (kDebugMode) ALoggerHelper.error(e.toString());
       throw e.toString();
     }
   }
@@ -85,10 +90,8 @@ class MediaRepository {
     try {
       final data = await _db.collection('Images').add(image.toJson());
       return data.id;
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
-    } on SocketException catch (e) {
-      throw e.message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       throw APlatformException(e.code).message;
     } catch (e) {
@@ -110,10 +113,8 @@ class MediaRepository {
           .get();
 
       return querySnapshot.docs.map((e) => ImageModel.fromSnapshot(e)).toList();
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
-    } on SocketException catch (e) {
-      throw e.message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       throw APlatformException(e.code).message;
     } catch (e) {
@@ -137,10 +138,8 @@ class MediaRepository {
           .get();
 
       return querySnapshot.docs.map((e) => ImageModel.fromSnapshot(e)).toList();
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
-    } on SocketException catch (e) {
-      throw e.message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       throw APlatformException(e.code).message;
     } catch (e) {
@@ -152,8 +151,17 @@ class MediaRepository {
   Future<void> deleteImageFileFromCloudinary(ImageModel image) async {
     try {
       final cloudinaryCloudName = APIConstants.cloudinaryCloudName;
+      if (cloudinaryCloudName.isEmpty) {
+        throw const ACloudinaryException('invalid_credentials');
+      }
 
-      final resourceType = image.contentType!;
+      final publicId = image.publicId ?? '';
+      if (publicId.isEmpty) {
+        throw const ACloudinaryException('resource_not_found');
+      }
+
+      final resourceType =
+          ACloudHelperFunctions.resolveCloudinaryResourceType(image);
 
       final deleteUrl = APIConstants.getCloudinaryDeleteUrl(
           cloudinaryCloudName, resourceType);
@@ -161,8 +169,6 @@ class MediaRepository {
       final uri = Uri.parse(deleteUrl);
 
       final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-
-      final publicId = image.publicId;
 
       final signatureString =
           'public_id=$publicId&timestamp=$timestamp${APIConstants.cloudinaryApiSecret}';
@@ -183,7 +189,8 @@ class MediaRepository {
       if (response.statusCode == 200) {
         final jsonResponse = jsonDecode(response.body);
         if (kDebugMode) {
-          print('Image deleted successfully from Cloudinary: $jsonResponse');
+          ALoggerHelper.debug(
+              'Image deleted successfully from Cloudinary: $jsonResponse');
         }
       } else {
         throw Exception(
@@ -196,14 +203,12 @@ class MediaRepository {
     }
   }
 
-  // Delete file from Cloudinary & corresponding document from Firebase
+  // Delete corresponding document from Firebase
   Future<void> deleteImageDataFromFirestore(ImageModel image) async {
     try {
       await _db.collection("Images").doc(image.id).delete();
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
-    } on SocketException catch (e) {
-      throw e.message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
       throw APlatformException(e.code).message;
     } catch (e) {

@@ -20,6 +20,12 @@ class EditCategoryController extends GetxController {
   
   final formKey = GlobalKey<FormState>();
 
+  @override
+  void onClose() {
+    name.dispose();
+    super.onClose();
+  }
+
   /// Init Data
   void init(CategoryModel category) {
     name.text = category.name;
@@ -27,8 +33,10 @@ class EditCategoryController extends GetxController {
     imageURL.value = category.image;
     if (category.parentId.isNotEmpty) {
       selectedParent.value = CategoryController.instance.allItems
-          .where((c) => c.id == category.parentId)
-          .single;
+              .firstWhereOrNull((c) => c.id == category.parentId) ??
+          CategoryModel.empty();
+    } else {
+      selectedParent.value = CategoryModel.empty();
     }
   }
 
@@ -58,17 +66,19 @@ class EditCategoryController extends GetxController {
       category.isFeatured = isFeatured.value;
       category.updatedAt = DateTime.now();
 
-      // Call Repository to create new user
-      await CategoryRepository.instance.updateCategory(category);
+      // Call Repository to update category
+      final repo = Get.isRegistered<CategoryRepository>()
+          ? CategoryRepository.instance
+          : Get.put(CategoryRepository());
+      await repo.updateCategory(category);
 
       // Update all Data list
       CategoryController.instance.updateItemfromLists(category);
 
-      // Reset Form
-      resetFields();
-
       // Remove Loader
       AFullScreenLoader.stopLoading();
+
+      Get.back();
 
       // Success Message & Redirect
       ALoaders.successSnackBar(

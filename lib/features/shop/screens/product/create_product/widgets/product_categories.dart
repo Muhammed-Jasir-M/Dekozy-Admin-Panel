@@ -16,9 +16,11 @@ class ProductCategories extends StatelessWidget {
     final controller = Get.put(CategoryController());
 
     // Fetch categories if not already fetched
-    if (controller.allItems.isEmpty) {
-      controller.fetchItems();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (controller.allItems.isEmpty && !controller.isLoading.value) {
+        controller.fetchData();
+      }
+    });
 
     return ARoundedContainer(
       child: Column(

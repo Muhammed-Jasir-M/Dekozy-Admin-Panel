@@ -2,7 +2,7 @@ import 'package:aura_kart_admin_panel/common/widgets/breadcrumbs/breadcrumb_with
 import 'package:aura_kart_admin_panel/common/widgets/containers/rounded_container.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/product_model.dart';
 import 'package:aura_kart_admin_panel/utils/constants/sizes.dart';
-import 'package:aura_kart_admin_panel/features/shop/screens/product/create_product/widgets/product_ar_model.dart';
+import '../widgets/product_ar_model.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -83,7 +83,7 @@ class EditProductMobileScreen extends StatelessWidget {
 
                   // Variations
                   const ProductVariations(),
-                  const SizedBox(width: ASizes.defaultSpace),
+                  const SizedBox(height: ASizes.spaceBtwSections),
 
                   // Product Thumbnail Image
                   const ProductThumbnailImage(),

@@ -59,6 +59,17 @@ class EditProductController extends GetxController {
   RxBool productDataUploader = false.obs;
   RxBool categoriesRelationshipUploader = false.obs;
 
+  @override
+  void onClose() {
+    title.dispose();
+    stock.dispose();
+    price.dispose();
+    salePrice.dispose();
+    description.dispose();
+    brandTextField.dispose();
+    super.onClose();
+  }
+
   // Initialize Product Data
   void initProductData(ProductModel product) {
     try {
@@ -67,35 +78,34 @@ class EditProductController extends GetxController {
       // Basic Information
       title.text = product.title;
       description.text = product.description ?? '';
-      productType.value = product.productType == ProductType.single.toString()
-          ? ProductType.single
-          : ProductType.variable;
+      final isSingle = product.productType == ProductType.single.toString() ||
+          product.productType == ProductType.single.name ||
+          product.productType.isEmpty;
+      productType.value = isSingle ? ProductType.single : ProductType.variable;
+      productVisibility.value = (product.isFeatured ?? true)
+          ? ProductVisibility.published
+          : ProductVisibility.hidden;
 
-      // Stock & Pricing (assuming productType & productVisibility are handled else where)
-      if (product.productType == ProductType.single.toString()) {
-        stock.text = product.stock.toString();
-        price.text = product.price.toString();
-        salePrice.text = product.salePrice.toString();
-      }
+      // Stock & Pricing
+      stock.text = product.stock.toString();
+      price.text = product.price.toString();
+      salePrice.text = product.salePrice.toString();
 
       // Product Brand
       selectedBrand.value = product.brand;
       brandTextField.text = product.brand?.name ?? '';
 
       // Product Thumbnail & Images
-      if (product.images != null) {
-        // Set the first image as the thumbnail
-        imagesController.selectedThumbnailImageUrl.value = product.thumbnail;
-
-        // Add the images to additionalProductsImagesUrls
-        imagesController.additionalProductImageUrls
-            .assignAll(product.images ?? []);
-      }
+      imagesController.selectedThumbnailImageUrl.value =
+          product.thumbnail.isNotEmpty ? product.thumbnail : null;
+      imagesController.additionalProductImageUrls
+          .assignAll(product.images ?? []);
 
       // Set the ar model url as the armodel
-      imagesController.selectedArModelUrl.value = product.armodel;
+      imagesController.selectedArModelUrl.value =
+          product.armodel.isNotEmpty ? product.armodel : null;
 
-      // Product Attributes & Variations (assuming you have a method to fetch variations in ProductVariationController)
+      // Product Attributes & Variations
       attributesController.productAttributes
           .assignAll(product.productAttributes ?? []);
       variationController.productVariations
@@ -116,24 +126,28 @@ class EditProductController extends GetxController {
   }
 
   Future<List<CategoryModel>> loadSelectedCategories(String productId) async {
-    selectedCategoriesLoader.value = true;
+    try {
+      selectedCategoriesLoader.value = true;
 
-    // Product Categories
-    final productCategories =
-        await productRepository.getProductCategories(productId);
-    final categoriesController = Get.put(CategoryController());
-    if (categoriesController.allItems.isEmpty) {
-      await categoriesController.fetchItems();
+      // Product Categories
+      final productCategories =
+          await productRepository.getProductCategories(productId);
+      final categoriesController = Get.put(CategoryController());
+      if (categoriesController.allItems.isEmpty) {
+        await categoriesController.fetchData();
+      }
+
+      final categoriesIds =
+          productCategories.map((e) => e.categoryId).toList();
+      final categories = categoriesController.allItems
+          .where((e) => categoriesIds.contains(e.id))
+          .toList();
+      selectedCategories.assignAll(categories);
+      alreadyAddedCategories.assignAll(categories);
+      return categories;
+    } finally {
+      selectedCategoriesLoader.value = false;
     }
-
-    final categoriesIds = productCategories.map((e) => e.categoryId).toList();
-    final categories = categoriesController.allItems
-        .where((e) => categoriesIds.contains(e.id))
-        .toList();
-    selectedCategories.assignAll(categories);
-    alreadyAddedCategories.assignAll(categories);
-    selectedCategoriesLoader.value = false;
-    return categories;
   }
 
   // Functions for Editing product
@@ -167,13 +181,13 @@ class EditProductController extends GetxController {
 
       // Check variation data if ProductType = Variable
       if (productType.value == ProductType.variable &&
-          ProductVariationController.instance.productVariations.isEmpty) {
+          variationController.productVariations.isEmpty) {
         throw 'There are no variations for the Product Type Variable. Create some variations or change the Product Type';
       }
 
       if (productType.value == ProductType.variable) {
         final variationCheckFailed =
-            ProductVariationController.instance.productVariations.any((e) =>
+            variationController.productVariations.any((e) =>
                 e.price.isNaN ||
                 e.stock.isNaN ||
                 e.price < 0 ||
@@ -189,38 +203,32 @@ class EditProductController extends GetxController {
 
       // Upload Product Thumbnail Image
       thumbnailUploader.value = true;
-      final imagesController = ProductImagesController.instance;
-      if (imagesController.selectedThumbnailImageUrl.value == null) {
+      if (imagesController.selectedThumbnailImageUrl.value == null ||
+          imagesController.selectedThumbnailImageUrl.value!.isEmpty) {
         throw 'Select a Thumbnail Image for the Product';
       }
 
       // Additional Product Images
       additionalImagesUploader.value = true;
 
-      if (imagesController.selectedArModelUrl.value == null) {
-        throw 'Select a Ar Model for the Product';
-      }
-
       // Product Variation Images
-      final variations = ProductVariationController.instance.productVariations;
+      final variations = variationController.productVariations.toList();
       if (productType.value == ProductType.single && variations.isNotEmpty) {
-        // If admin added variations & then changed the Product Type, remove all varaitions
-        ProductVariationController.instance.resetAllValues();
-        variations.value = [];
+        // If admin added variations & then changed the Product Type, remove all variations
+        variationController.resetAllValues();
+        variations.clear();
       }
 
       // Map Product Data to ProductModel
-      product.sku = '';
-      product.productAttributes =
-          ProductAttributesController.instance.productAttributes;
-      product.date = DateTime.now();
-      product.isFeatured = true;
+      product.productAttributes = attributesController.productAttributes.toList();
+      product.date = product.date ?? DateTime.now();
+      product.isFeatured = productVisibility.value == ProductVisibility.published;
       product.title = title.text.trim();
       product.brand = selectedBrand.value;
       product.productVariations = variations;
       product.stock = int.tryParse(stock.text.trim()) ?? 0;
       product.price = double.tryParse(price.text.trim()) ?? 0;
-      product.images = imagesController.additionalProductImageUrls;
+      product.images = imagesController.additionalProductImageUrls.toList();
       product.salePrice = double.tryParse(salePrice.text.trim()) ?? 0;
       product.thumbnail =
           imagesController.selectedThumbnailImageUrl.value ?? '';
@@ -228,48 +236,37 @@ class EditProductController extends GetxController {
       product.productType = productType.value.toString();
       product.description = description.text.trim();
 
-      // Call repository to create new Product
+      // Call repository to update Product
       productDataUploader.value = true;
-      await ProductRepository.instance.updateProduct(product);
+      await productRepository.updateProduct(product);
 
-      // Register product categories if any
-      if (selectedCategories.isNotEmpty) {
-        // Loop through selected categories and add them to the product
-        categoriesRelationshipUploader.value = true;
+      // Sync product categories (both additions and removals, even if emptied)
+      categoriesRelationshipUploader.value = true;
+      final List<String> existingCategoryIds =
+          alreadyAddedCategories.map((e) => e.id).toList();
 
-        // Get the existing category Ids
-        List<String> existingCategoryIds =
-            alreadyAddedCategories.map((e) => e.id).toList();
-
-        for (var category in selectedCategories) {
-          // Check if the category is not already associated with product
-          if (!existingCategoryIds.contains(category.id)) {
-            // Map Data
-            final productCategory = ProductCategoryModel(
-                productId: product.id, categoryId: category.id);
-
-            await ProductRepository.instance
-                .createProductCategory(productCategory);
-          }
-        }
-
-        // Remove categories not selected by user
-        for (var existingCategoryId in existingCategoryIds) {
-          // Check if the category is not present in selected categories
-          if (!selectedCategories
-              .any((category) => category.id == existingCategoryId)) {
-            // Remove the association
-            await ProductRepository.instance
-                .removeProductCategory(product.id, existingCategoryId);
-          }
+      for (var category in selectedCategories) {
+        if (!existingCategoryIds.contains(category.id)) {
+          final productCategory = ProductCategoryModel(
+              productId: product.id, categoryId: category.id);
+          await productRepository.createProductCategory(productCategory);
         }
       }
 
-      // Update Product List
-      ProductController.instance.updateItemfromLists(product);
+      for (var existingCategoryId in existingCategoryIds) {
+        if (!selectedCategories
+            .any((category) => category.id == existingCategoryId)) {
+          await productRepository.removeProductCategory(
+              product.id, existingCategoryId);
+        }
+      }
+      alreadyAddedCategories.assignAll(selectedCategories);
 
-      // Reset Values
-      resetValues();
+      // Update Product List
+      if (Get.isRegistered<ProductController>()) {
+        ProductController.instance.updateItemfromLists(product);
+        ProductController.instance.filteredItems.refresh();
+      }
 
       // Close the Loader
       AFullScreenLoader.stopLoading();
@@ -286,7 +283,7 @@ class EditProductController extends GetxController {
   void resetValues() {
     isLoading.value = false;
     productType.value = ProductType.single;
-    productVisibility.value = ProductVisibility.hidden;
+    productVisibility.value = ProductVisibility.published;
     stockPriceFormKey.currentState?.reset();
     titleDescriptionFormKey.currentState?.reset();
     title.clear();
@@ -297,8 +294,12 @@ class EditProductController extends GetxController {
     selectedBrand.value = null;
     brandTextField.clear();
     selectedCategories.clear();
-    ProductAttributesController.instance.resetProductAttributes();
-    ProductVariationController.instance.resetAllValues();
+    alreadyAddedCategories.clear();
+    attributesController.resetProductAttributes();
+    variationController.resetAllValues();
+    imagesController.selectedThumbnailImageUrl.value = null;
+    imagesController.selectedArModelUrl.value = null;
+    imagesController.additionalProductImageUrls.clear();
 
     // Reset Upload Flags
     thumbnailUploader.value = false;
@@ -317,7 +318,14 @@ class EditProductController extends GetxController {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Lottie.asset(AImages.uploadingAnimation, height: 200, width: 200),
+              SizedBox(
+                height: 200,
+                width: 200,
+                child: kIsWeb
+                    ? const Center(child: CircularProgressIndicator())
+                    : Lottie.asset(AImages.uploadingAnimation,
+                        height: 200, width: 200),
+              ),
               const SizedBox(height: ASizes.spaceBtwItems),
 
               // Checkboxes
@@ -391,11 +399,13 @@ class EditProductController extends GetxController {
   // Function to show completion dialog
   void showCompletionDialog() {
     Get.dialog(
+      barrierDismissible: false,
       AlertDialog(
         title: const Text('Congratulations!'),
         actions: [
           TextButton(
             onPressed: () {
+              resetValues();
               Get.back();
               Get.back();
             },
@@ -405,15 +415,22 @@ class EditProductController extends GetxController {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Lottie.asset(AImages.uploadingCompletedAnimation,
-                height: 200, width: 200),
+            SizedBox(
+              height: 200,
+              width: 200,
+              child: kIsWeb
+                  ? const Icon(Icons.check_circle,
+                      color: Colors.green, size: 120)
+                  : Lottie.asset(AImages.uploadingCompletedAnimation,
+                      height: 200, width: 200),
+            ),
             const SizedBox(height: ASizes.spaceBtwItems),
             Text(
               'Congratulations!',
               style: Theme.of(Get.context!).textTheme.headlineSmall,
             ),
             const SizedBox(height: ASizes.spaceBtwItems),
-            Text('Your product has been successfully updated'),
+            const Text('Your product has been successfully updated'),
           ],
         ),
       ),

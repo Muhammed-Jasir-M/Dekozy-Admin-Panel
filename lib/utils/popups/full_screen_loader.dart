@@ -23,19 +23,21 @@ class AFullScreenLoader {
           false, // The dialog can't be dismissed by tapping outside it
       builder: (_) => PopScope(
         canPop: false, // Disable popping with the back button
-        child: Container(
-          color: AHelperFunctions.isDarkMode(Get.context!)
+        child: Material(
+          color: AHelperFunctions.isDarkMode(overlayContext)
               ? AColors.dark
               : AColors.white,
-          width: double.infinity,
-          height: double.infinity,
-          child: SingleChildScrollView(
-            child: Center(
-              child: Column(
-                children: [
-                  const SizedBox(height: 200),
-                  AAnimationLoaderWidget(text: text, animation: animation),
-                ],
+          child: SizedBox(
+            width: double.infinity,
+            height: double.infinity,
+            child: SingleChildScrollView(
+              child: Center(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 200),
+                    AAnimationLoaderWidget(text: text, animation: animation),
+                  ],
+                ),
               ),
             ),
           ),

@@ -83,7 +83,7 @@ class ARoundedImage extends StatelessWidget {
 
   // Function to build the network image widget
   Widget _buildNetworkImage() {
-    if (image != null) {
+    if (image != null && image!.isNotEmpty) {
       return Image.network(
         image!,
         fit: fit,
@@ -97,15 +97,6 @@ class ARoundedImage extends StatelessWidget {
         },
         errorBuilder: (context, error, stackTrace) => const Icon(Icons.error),
       );
-      // Use CachedNetworkImage for efficient loading and caching of network images // Not working in Web but just for loading
-      // return CachedNetworkImage(
-      //   fit: fit,
-      //   color: overlayColor,
-      //   imageUrl: image!,
-      //   errorWidget: (context, url, error) => const Icon(Icons.error),
-      //   progressIndicatorBuilder: (context, url, downloadProgress) =>
-      //       AShimmerEffect(width: width, height: height),
-      // );
     } else {
       // Return an empty container if no image is provided
       return Container();
@@ -137,7 +128,7 @@ class ARoundedImage extends StatelessWidget {
 
   // Function to build the asset image widget
   Widget _buildAssetImage() {
-    if (image != null) {
+    if (image != null && image!.isNotEmpty) {
       // Display image from assets using Image widget
       return Image(fit: fit, image: AssetImage(image!), color: overlayColor);
     } else {

@@ -54,6 +54,10 @@ class CreateBannerController extends GetxController {
         return;
       }
 
+      if (imageURL.value.isEmpty) {
+        throw 'Please select a banner image';
+      }
+
       // Map Data
       final newRecord = BannerModel(
         id: '',
@@ -63,15 +67,25 @@ class CreateBannerController extends GetxController {
       );
 
       // Call Repository to create new Banner and update Id
-      newRecord.id = await BannerRepository.instance.createBanner(newRecord);
+      final repo = Get.isRegistered<BannerRepository>()
+          ? BannerRepository.instance
+          : Get.put(BannerRepository());
+      newRecord.id = await repo.createBanner(newRecord);
 
       // Update all Data list
       BannerController.instance.addItemToLists(newRecord);
 
+      // Reset fields
+      imageURL.value = '';
+      isActive.value = false;
+      targetScreen.value = AppScreens.allAppScreenItems[0];
+
       // Remove Loader
       AFullScreenLoader.stopLoading();
 
-      // Success Messege and Redirect
+      Get.back();
+
+      // Success Message and Redirect
       ALoaders.successSnackBar(
           title: 'Congratulations', message: 'New Record has been added.');
     } catch (e) {

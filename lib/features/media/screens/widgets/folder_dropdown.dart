@@ -15,9 +15,10 @@ class MediaFolderDropdown extends StatelessWidget {
     return Obx(
       () => SizedBox(
         width: 150,
-        child: DropdownButtonFormField(
+        child: DropdownButtonFormField<MediaCategory>(
+          key: ValueKey(controller.selectedPath.value),
           isExpanded: false,
-          value: controller.selectedPath.value,
+          initialValue: controller.selectedPath.value,
           items: MediaCategory.values
               .map(
                 (category) => DropdownMenuItem(

@@ -35,6 +35,6 @@ class BannerController extends ABaseController<BannerModel> {
 
   @override
   bool containsSearchQuery(BannerModel item, String query) {
-    return false;
+    return item.targetScreen.toLowerCase().contains(query.toLowerCase());
   }
 }

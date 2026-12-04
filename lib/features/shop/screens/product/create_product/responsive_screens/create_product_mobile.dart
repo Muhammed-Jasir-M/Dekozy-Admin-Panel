@@ -80,7 +80,7 @@ class CreateProductMobileScreen extends StatelessWidget {
 
                   // Variations
                   const ProductVariations(),
-                  const SizedBox(width: ASizes.defaultSpace),
+                  const SizedBox(height: ASizes.spaceBtwSections),
 
                   // Product Thumbnail Image
                   const ProductThumbnailImage(),

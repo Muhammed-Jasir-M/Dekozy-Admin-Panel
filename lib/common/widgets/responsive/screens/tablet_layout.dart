@@ -2,11 +2,16 @@ import 'package:aura_kart_admin_panel/common/widgets/layouts/headers/headers.dar
 import 'package:flutter/material.dart';
 import 'package:aura_kart_admin_panel/common/widgets/layouts/sidebars/sidebar.dart';
 
-class TabletLayout extends StatelessWidget {
-  TabletLayout({super.key, this.body});
+class TabletLayout extends StatefulWidget {
+  const TabletLayout({super.key, this.body});
 
   final Widget? body;
 
+  @override
+  State<TabletLayout> createState() => _TabletLayoutState();
+}
+
+class _TabletLayoutState extends State<TabletLayout> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
 
   @override
@@ -15,7 +20,7 @@ class TabletLayout extends StatelessWidget {
       key: scaffoldKey,
       drawer: const ASidebar(),
       appBar: AHeader(scaffoldKey: scaffoldKey),
-      body: body ?? const SizedBox(),
+      body: widget.body ?? const SizedBox(),
     );
   }
 }

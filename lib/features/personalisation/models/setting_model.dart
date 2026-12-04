@@ -21,7 +21,7 @@ class SettingsModel {
   /// Convert model to json structure for storing data in Firebase
   Map<String, dynamic> toJson() {
     return {
-      'taxrate': taxRate,
+      'taxRate': taxRate,
       'shippingCost': shippingCost,
       'freeShippingThreshold': freeShippingThreshold,
       'appLogo': appLogo,
@@ -29,7 +29,7 @@ class SettingsModel {
     };
   }
 
-  /// Factory model to create a  settingmodel from firebase document snapshot
+  /// Factory model to create a setting model from firebase document snapshot
   factory SettingsModel.fromSnapshot(
       DocumentSnapshot<Map<String, dynamic>> document) {
     final data = document.data();
@@ -37,7 +37,7 @@ class SettingsModel {
     if (data != null) {
       return SettingsModel(
         id: document.id,
-        taxRate: (data['taxRate'] as num?)?.toDouble() ?? 0.0,
+        taxRate: ((data['taxRate'] ?? data['taxrate']) as num?)?.toDouble() ?? 0.0,
         shippingCost: (data['shippingCost'] as num?)?.toDouble() ?? 0.0,
         freeShippingThreshold:
             (data['freeShippingThreshold'] as num?)?.toDouble() ?? 0.0,

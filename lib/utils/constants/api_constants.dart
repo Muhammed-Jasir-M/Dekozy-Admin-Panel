@@ -3,40 +3,39 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 
 class APIConstants {
-  // Use Remote Config in production, dotenv in development
-  static String get cloudinaryCloudName {
+  static String _getConfigValue(String key, {String fallback = ''}) {
     if (kReleaseMode) {
-      return FirebaseRemoteConfig.instance.getString('CLOUDINARY_CLOUD_NAME');
+      try {
+        final remoteValue = FirebaseRemoteConfig.instance.getString(key);
+        if (remoteValue.isNotEmpty) return remoteValue;
+      } catch (_) {}
     }
-    return dotenv.env['CLOUDINARY_CLOUD_NAME'] ?? '';
-  }
-  
-  static String get cloudinaryApiKey {
-    if (kReleaseMode) {
-      return FirebaseRemoteConfig.instance.getString('CLOUDINARY_API_KEY');
+    if (dotenv.isInitialized) {
+      final envValue = dotenv.env[key];
+      if (envValue != null && envValue.isNotEmpty) return envValue;
     }
-    return dotenv.env['CLOUDINARY_API_KEY'] ?? '';
-  }
-  
-  static String get cloudinaryApiSecret {
-    if (kReleaseMode) {
-      return FirebaseRemoteConfig.instance.getString('CLOUDINARY_API_SECRET');
-    }
-    return dotenv.env['CLOUDINARY_API_SECRET'] ?? '';
-  }
-  
-  static String get cloudinaryUploadPreset {
-    if (kReleaseMode) {
-      return FirebaseRemoteConfig.instance.getString('CLOUDINARY_UPLOAD_PRESET');
-    }
-    return dotenv.env['CLOUDINARY_UPLOAD_PRESET'] ?? 'aura_kart_preset';
+    return fallback;
   }
 
-  static getCloudinaryUploadUrl(String cloudName, String resourceType) {
+  // Use Remote Config in production with dotenv fallback
+  static String get cloudinaryCloudName =>
+      _getConfigValue('CLOUDINARY_CLOUD_NAME');
+
+  static String get cloudinaryApiKey => _getConfigValue('CLOUDINARY_API_KEY');
+
+  static String get cloudinaryApiSecret =>
+      _getConfigValue('CLOUDINARY_API_SECRET');
+
+  static String get cloudinaryUploadPreset => _getConfigValue(
+        'CLOUDINARY_UPLOAD_PRESET',
+        fallback: 'aura_kart_preset',
+      );
+
+  static String getCloudinaryUploadUrl(String cloudName, String resourceType) {
     return 'https://api.cloudinary.com/v1_1/$cloudName/$resourceType/upload';
   }
 
-  static getCloudinaryDeleteUrl(String cloudName, String resourceType) {
+  static String getCloudinaryDeleteUrl(String cloudName, String resourceType) {
     return 'https://api.cloudinary.com/v1_1/$cloudName/$resourceType/destroy';
   }
 }

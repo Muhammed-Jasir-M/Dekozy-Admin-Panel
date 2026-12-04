@@ -1,9 +1,9 @@
+import 'package:aura_kart_admin_panel/data/repositories/authentication/authentication_repository.dart';
 import 'package:aura_kart_admin_panel/data/repositories/settings/setting_repository.dart';
 import 'package:aura_kart_admin_panel/features/media/controller/media_controller.dart';
 import 'package:aura_kart_admin_panel/features/media/models/image_model.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/models/setting_model.dart';
 import 'package:aura_kart_admin_panel/utils/helpers/network_manager.dart';
-import 'package:aura_kart_admin_panel/utils/popups/full_screen_loader.dart';
 import 'package:aura_kart_admin_panel/utils/popups/loaders.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -26,37 +26,47 @@ class SettingsController extends GetxController {
 
   @override
   void onInit() {
-    // Fetch setting details on controller initialization
-    fetchSettingDetails();
+    if (AuthenticationRepository.instance.isAuthenticated) {
+      fetchSettingDetails();
+    }
     super.onInit();
+  }
+
+  @override
+  void onClose() {
+    appNameController.dispose();
+    taxController.dispose();
+    shippingController.dispose();
+    freeShippingThresholdController.dispose();
+    super.onClose();
   }
 
   // Fetch settings details from the repository
   Future<SettingsModel> fetchSettingDetails() async {
     try {
       loading.value = true;
-      final settings = await settingsRepository.getSettings();
-      this.settings.value = settings;
+      final fetchedSettings = await settingsRepository.getSettings();
+      settings.value = fetchedSettings;
 
-      appNameController.text = settings.appName;
-      taxController.text = settings.taxRate.toString();
-      shippingController.text = settings.shippingCost.toString();
+      appNameController.text = fetchedSettings.appName;
+      taxController.text = fetchedSettings.taxRate.toString();
+      shippingController.text = fetchedSettings.shippingCost.toString();
       freeShippingThresholdController.text =
-          settings.freeShippingThreshold == null
+          fetchedSettings.freeShippingThreshold == null
               ? ''
-              : settings.freeShippingThreshold.toString();
+              : fetchedSettings.freeShippingThreshold.toString();
 
-      loading.value = false;
-
-      return settings;
+      return fetchedSettings;
     } catch (e) {
       ALoaders.errorSnackBar(
           title: 'Something went wrong.', message: e.toString());
       return SettingsModel();
+    } finally {
+      loading.value = false;
     }
   }
 
-  // Pick Thumbnail mage from media
+  // Pick Thumbnail image from media
   void updateAppLogo() async {
     try {
       loading.value = true;
@@ -67,10 +77,9 @@ class SettingsController extends GetxController {
 
       // Handle the selected images
       if (selectedImages != null && selectedImages.isNotEmpty) {
-        // Set the selected image to main image or perform any other action
         ImageModel selectedImage = selectedImages.first;
 
-        // Update profile in Firestore
+        // Update settings in Firestore
         await settingsRepository
             .updateSingleField({'appLogo': selectedImage.url});
 
@@ -78,32 +87,34 @@ class SettingsController extends GetxController {
         settings.value.appLogo = selectedImage.url;
         settings.refresh();
 
-        ALoaders.errorSnackBar(
+        ALoaders.successSnackBar(
             title: 'Congratulations', message: 'App Logo has been updated.');
       }
-      loading.value = false;
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+    } finally {
+      loading.value = false;
     }
   }
 
   void updateSettingInformation() async {
     try {
-      loading.value = true;
-
       // Check Internet
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
-        AFullScreenLoader.stopLoading();
+        ALoaders.warningSnackBar(
+          title: 'No Internet',
+          message: 'Please check your internet connection and try again.',
+        );
         return;
       }
 
       // Form Validation
       if (!formkey.currentState!.validate()) {
-        AFullScreenLoader.stopLoading();
         return;
       }
+
+      loading.value = true;
 
       settings.value.appName = appNameController.text.trim();
       settings.value.taxRate =
@@ -116,13 +127,12 @@ class SettingsController extends GetxController {
       await settingsRepository.updateSettingsDetails(settings.value);
       settings.refresh();
 
-      loading.value = false;
-
       ALoaders.successSnackBar(
           title: 'Congratulations', message: 'App settings has been updated');
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
+    } finally {
+      loading.value = false;
     }
   }
 }

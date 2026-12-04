@@ -1,9 +1,12 @@
-import 'package:aura_kart_admin_panel/features/authentication/screens/login/login.dart';
+import 'package:aura_kart_admin_panel/common/widgets/layouts/sidebars/sidebar_controller.dart';
+import 'package:aura_kart_admin_panel/features/personalisation/controllers/user_controller.dart';
+import 'package:aura_kart_admin_panel/features/personalisation/models/user_model.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/firebase_auth_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/format_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/platform_exceptions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -23,7 +26,9 @@ class AuthenticationRepository extends GetxController {
 
   @override
   void onReady() {
-    _auth.setPersistence(Persistence.LOCAL);
+    if (kIsWeb) {
+      _auth.setPersistence(Persistence.LOCAL).catchError((_) {});
+    }
   }
 
   // Function to describe the relevant screen and redirect accordingly
@@ -145,7 +150,13 @@ class AuthenticationRepository extends GetxController {
   Future<void> logout() async {
     try {
       await _auth.signOut();
-      Get.offAll(() => const LoginScreen());
+      if (Get.isRegistered<UserController>()) {
+        UserController.instance.user.value = UserModel.empty();
+      }
+      if (Get.isRegistered<SidebarController>()) {
+        Get.find<SidebarController>().activeItem.value = ARoutes.dashboard;
+      }
+      Get.offAllNamed(ARoutes.login);
     } on FirebaseAuthException catch (e) {
       throw AFirebaseAuthException(e.code).message;
     } on FirebaseException catch (e) {

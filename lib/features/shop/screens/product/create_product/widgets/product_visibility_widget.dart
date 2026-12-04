@@ -23,13 +23,21 @@ class ProductVisibilityWidget extends StatelessWidget {
 
           // Radio buttons for Product Visibility
           Obx(
-            () => Column(
-              children: [
-                _buildVisibilityRadioButton(
-                    ProductVisibility.published, 'Published', controller),
-                _buildVisibilityRadioButton(
-                    ProductVisibility.hidden, 'Hidden', controller),
-              ],
+            () => RadioGroup<ProductVisibility>(
+              groupValue: controller.productVisibility.value,
+              onChanged: (value) {
+                if (value != null) {
+                  controller.productVisibility.value = value;
+                }
+              },
+              child: Column(
+                children: [
+                  _buildVisibilityRadioButton(
+                      ProductVisibility.published, 'Published'),
+                  _buildVisibilityRadioButton(
+                      ProductVisibility.hidden, 'Hidden'),
+                ],
+              ),
             ),
           )
         ],
@@ -38,12 +46,9 @@ class ProductVisibilityWidget extends StatelessWidget {
   }
 
   // Helper method to build a radio button for product visibility
-  Widget _buildVisibilityRadioButton(ProductVisibility value, String label,
-      CreateProductController controller) {
+  Widget _buildVisibilityRadioButton(ProductVisibility value, String label) {
     return RadioListTile<ProductVisibility>(
       value: value,
-      groupValue: controller.productVisibility.value,
-      onChanged: (value) => controller.productVisibility.value = value ?? ProductVisibility.published,
       title: Text(label),
     );
   }

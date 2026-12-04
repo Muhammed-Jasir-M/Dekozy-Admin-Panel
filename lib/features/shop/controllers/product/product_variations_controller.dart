@@ -27,12 +27,42 @@ class ProductVariationController extends GetxController {
   // Instance of ProductAttributesController
   final attributesController = Get.put(ProductAttributesController());
 
-  void initializeVariationControllers(List<ProductVariationModel> variations) {
-    // Clear existing lists
+  @override
+  void onClose() {
+    _disposeVariationControllers();
+    super.onClose();
+  }
+
+  void _disposeVariationControllers() {
+    for (final map in stockControllersList) {
+      for (final ctrl in map.values) {
+        ctrl.dispose();
+      }
+    }
+    for (final map in priceControllersList) {
+      for (final ctrl in map.values) {
+        ctrl.dispose();
+      }
+    }
+    for (final map in salePriceControllersList) {
+      for (final ctrl in map.values) {
+        ctrl.dispose();
+      }
+    }
+    for (final map in descriptionControllersList) {
+      for (final ctrl in map.values) {
+        ctrl.dispose();
+      }
+    }
     stockControllersList.clear();
     priceControllersList.clear();
     salePriceControllersList.clear();
     descriptionControllersList.clear();
+  }
+
+  void initializeVariationControllers(List<ProductVariationModel> variations) {
+    // Dispose & clear existing lists
+    _disposeVariationControllers();
 
     // Initialize controllers for each variation
     for (var variation in variations) {
@@ -95,19 +125,20 @@ class ProductVariationController extends GetxController {
 
     final List<ProductVariationModel> variations = [];
 
-    // Check if there are attributes
-    if (attributesController.productAttributes.isNotEmpty) {
+    // Check if there are attributes with non-empty values
+    final validAttributes = attributesController.productAttributes
+        .where((attr) => (attr.values ?? []).isNotEmpty)
+        .toList();
+    if (validAttributes.isNotEmpty) {
       // Get all combinations of attribute values, [[Green, Blue], [Small, Large]]
       final List<List<String>> attributeCombinations = getCombinations(
-        attributesController.productAttributes
-            .map((attr) => attr.values ?? <String>[])
-            .toList(),
+        validAttributes.map((attr) => attr.values ?? <String>[]).toList(),
       );
 
       // Generate ProductVariationModel for each combination
       for (final combination in attributeCombinations) {
         final Map<String, String> attributeValues = Map.fromIterables(
-          attributesController.productAttributes.map((attr) => attr.name ?? ''),
+          validAttributes.map((attr) => attr.name ?? ''),
           combination,
         );
 
@@ -184,9 +215,6 @@ class ProductVariationController extends GetxController {
   // Function to reset all values
   void resetAllValues() {
     productVariations.clear();
-    stockControllersList.clear();
-    priceControllersList.clear();
-    salePriceControllersList.clear();
-    descriptionControllersList.clear();
+    _disposeVariationControllers();
   }
 }

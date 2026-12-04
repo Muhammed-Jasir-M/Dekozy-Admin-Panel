@@ -40,34 +40,52 @@ class MediaController extends GetxController {
   final RxList<ImageModel> allUserImages = <ImageModel>[].obs;
   final RxList<ImageModel> allArImages = <ImageModel>[].obs;
 
-  final mediaRepository = MediaRepository();
+  final mediaRepository = Get.put(MediaRepository());
+
+  RxList<ImageModel>? _targetListForCategory(MediaCategory category) {
+    switch (category) {
+      case MediaCategory.banners:
+        return allBannerImages;
+      case MediaCategory.brands:
+        return allBrandImages;
+      case MediaCategory.categories:
+        return allCategoryImages;
+      case MediaCategory.products:
+        return allProductImages;
+      case MediaCategory.users:
+        return allUserImages;
+      case MediaCategory.arproducts:
+        return allArImages;
+      case MediaCategory.folders:
+        return null;
+    }
+  }
+
+  String resolveMimeType(String mimeType, String filename) {
+    if (mimeType.isNotEmpty) return mimeType;
+    final lower = filename.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.gltf')) return 'model/gltf+json';
+    if (lower.endsWith('.glb')) return 'model/gltf-binary';
+    return 'application/octet-stream';
+  }
 
   // Get Images
-  void getMediaImages() async {
+  Future<void> getMediaImages({bool forceRefresh = false}) async {
     try {
-      loading.value = true;
-
-      RxList<ImageModel> targetList = <ImageModel>[].obs;
-
-      if (selectedPath.value == MediaCategory.banners &&
-          allBannerImages.isEmpty) {
-        targetList = allBannerImages;
-      } else if (selectedPath.value == MediaCategory.brands &&
-          allBrandImages.isEmpty) {
-        targetList = allBrandImages;
-      } else if (selectedPath.value == MediaCategory.categories &&
-          allCategoryImages.isEmpty) {
-        targetList = allCategoryImages;
-      } else if (selectedPath.value == MediaCategory.products &&
-          allProductImages.isEmpty) {
-        targetList = allProductImages;
-      } else if (selectedPath.value == MediaCategory.users &&
-          allUserImages.isEmpty) {
-        targetList = allUserImages;
-      } else if (selectedPath.value == MediaCategory.arproducts &&
-          allArImages.isEmpty) {
-        targetList = allArImages;
+      final targetList = _targetListForCategory(selectedPath.value);
+      if (targetList == null) {
+        loading.value = false;
+        return;
       }
+
+      if (!forceRefresh && targetList.isNotEmpty) {
+        return;
+      }
+
+      loading.value = true;
 
       final images = await mediaRepository.fetchImagesFromDatabase(
         selectedPath.value,
@@ -75,52 +93,42 @@ class MediaController extends GetxController {
       );
 
       targetList.assignAll(images);
-
-      loading.value = false;
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(
           title: 'Oh Snap!',
           message: 'Unable to fetch Images, Something went wrong. Try again');
+    } finally {
+      loading.value = false;
     }
   }
 
   // Load More Images
-  loadMoreMediaImages() async {
+  Future<void> loadMoreMediaImages() async {
     try {
-      loading.value = true;
+      final targetList = _targetListForCategory(selectedPath.value);
+      if (targetList == null) return;
 
-      RxList<ImageModel> targetList = <ImageModel>[].obs;
-
-      if (selectedPath.value == MediaCategory.banners) {
-        targetList = allBannerImages;
-      } else if (selectedPath.value == MediaCategory.brands) {
-        targetList = allBrandImages;
-      } else if (selectedPath.value == MediaCategory.categories) {
-        targetList = allCategoryImages;
-      } else if (selectedPath.value == MediaCategory.products) {
-        targetList = allProductImages;
-      } else if (selectedPath.value == MediaCategory.users) {
-        targetList = allUserImages;
-      } else if (selectedPath.value == MediaCategory.arproducts) {
-        targetList = allArImages;
+      if (targetList.isEmpty) {
+        await getMediaImages(forceRefresh: true);
+        return;
       }
+
+      loading.value = true;
 
       final images = await mediaRepository.loadMoreImagesFromDatabase(
         selectedPath.value,
-        initialLoadingCount,
+        loadMoreCount,
         targetList.last.createdAt ?? DateTime.now(),
       );
 
       targetList.addAll(images);
-
-      loading.value = false;
     } catch (e) {
-      loading.value = false;
       ALoaders.errorSnackBar(
         title: 'Oh Snap!',
         message: 'Unable to fetch more Images, Something went wrong. Try again',
       );
+    } finally {
+      loading.value = false;
     }
   }
 
@@ -142,7 +150,7 @@ class MediaController extends GetxController {
         final size = await dropzoneController.getFileSize(file);
 
         const maxSize = 10 * 1024 * 1024; // 10MB
-        
+
         if (size > maxSize) {
           ALoaders.warningSnackBar(
             title: 'File Too Large',
@@ -154,13 +162,15 @@ class MediaController extends GetxController {
 
           // Extract file metadata
           final filename = await dropzoneController.getFilename(file);
-          final mimeType = await dropzoneController.getFileMIME(file);
+          final rawMimeType = await dropzoneController.getFileMIME(file);
+          final mimeType = resolveMimeType(rawMimeType, filename);
 
           final image = ImageModel(
             url: '',
             folder: '',
             filename: filename,
-            contentType: mimeType,
+            contentType: mimeType.startsWith('image/') ? 'image' : 'raw',
+            mimeType: mimeType,
             localImageToDisplay: Uint8List.fromList(bytes),
           );
 
@@ -194,51 +204,38 @@ class MediaController extends GetxController {
       // Remove Confirmation Box
       Get.back();
 
+      // Get the selected Category
+      final selectedCategory = selectedPath.value;
+      final targetList = _targetListForCategory(selectedCategory);
+      if (targetList == null) {
+        ALoaders.warningSnackBar(
+          title: 'Select Folder',
+          message: 'Please select a valid folder before uploading.',
+        );
+        return;
+      }
+
       // Loader
       uploadImagesLoader();
 
-      // Get the selected Category
-      MediaCategory selectedCategory = selectedPath.value;
-
-      // Get the corresponding list to update
-      RxList<ImageModel> targetList;
-
-      // Check the selected category and update the corresponding list
-      switch (selectedCategory) {
-        case MediaCategory.banners:
-          targetList = allBannerImages;
-          break;
-        case MediaCategory.brands:
-          targetList = allBrandImages;
-          break;
-        case MediaCategory.categories:
-          targetList = allCategoryImages;
-          break;
-        case MediaCategory.products:
-          targetList = allProductImages;
-          break;
-        case MediaCategory.users:
-          targetList = allUserImages;
-          break;
-        case MediaCategory.arproducts:
-          targetList = allArImages;
-          break;
-        default:
-          return;
-      }
-
       // Upload and add images to the target list
-      // Using a reverse loop to avoid 'Concurrent modification during iteration error
+      // Using a reverse loop to avoid ConcurrentModificationError
       for (int i = selectedImagesToUpload.length - 1; i >= 0; i--) {
-        var selectedImage = selectedImagesToUpload[i];
+        final selectedImage = selectedImagesToUpload[i];
+        final fileBytes = selectedImage.localImageToDisplay;
+        if (fileBytes == null) continue;
 
         final folderPath = "aurakart${getSelectedPath().toLowerCase()}";
+        final mime = resolveMimeType(
+          selectedImage.mimeType ?? selectedImage.contentType ?? '',
+          selectedImage.filename,
+        );
 
         // Upload Image to Cloudinary
         final ImageModel uploadedImage =
             await mediaRepository.uploadImageFileCloudinary(
-          fileData: selectedImage.localImageToDisplay!,
-          mimeType: selectedImage.contentType!,
+          fileData: fileBytes,
+          mimeType: mime,
           folderPath: folderPath,
           imageName: selectedImage.filename,
         );
@@ -250,19 +247,24 @@ class MediaController extends GetxController {
         uploadedImage.id = id;
 
         selectedImagesToUpload.removeAt(i);
-        targetList.add(uploadedImage);
+        targetList.insert(0, uploadedImage);
       }
 
-      // Stop Loader after successfull upload
+      // Stop Loader after successful upload
       AFullScreenLoader.stopLoading();
+
+      ALoaders.successSnackBar(
+        title: 'Upload Complete',
+        message: 'Media files uploaded successfully.',
+      );
     } catch (e) {
       // Stop Loader in case of an error
       AFullScreenLoader.stopLoading();
 
-      // Show a warning snak-bar for the error
+      // Show a warning snack-bar for the error
       ALoaders.warningSnackBar(
         title: 'Error Uploading Images',
-        message: 'Something went wrong while uploading your Images,',
+        message: e.toString(),
       );
     }
   }
@@ -335,7 +337,7 @@ class MediaController extends GetxController {
 
   void removeCloudImage(ImageModel image) async {
     try {
-      // Close remove Cloud Image Confirmation() Dialog
+      // Close ImagePopup Dialog
       Get.back();
 
       // Show Loader
@@ -357,35 +359,8 @@ class MediaController extends GetxController {
       await mediaRepository.deleteImageFileFromCloudinary(image);
       await mediaRepository.deleteImageDataFromFirestore(image);
 
-      // Get the corresponding list to update
-      RxList<ImageModel> targetList;
-
-      // Check the selected category and update the corresponding list
-      switch (selectedPath.value) {
-        case MediaCategory.banners:
-          targetList = allBannerImages;
-          break;
-        case MediaCategory.brands:
-          targetList = allBrandImages;
-          break;
-        case MediaCategory.categories:
-          targetList = allCategoryImages;
-          break;
-        case MediaCategory.products:
-          targetList = allProductImages;
-          break;
-        case MediaCategory.users:
-          targetList = allUserImages;
-          break;
-        case MediaCategory.arproducts:
-          targetList = allArImages;
-          break;
-        default:
-          return;
-      }
-
-      /// Remove from list
-      targetList.remove(image);
+      final targetList = _targetListForCategory(selectedPath.value);
+      targetList?.remove(image);
       update();
 
       AFullScreenLoader.stopLoading();

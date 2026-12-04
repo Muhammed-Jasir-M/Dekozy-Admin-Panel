@@ -43,7 +43,7 @@ class ImagePopup extends StatelessWidget {
                     // Display the image with an option to close the dialog.
                     ARoundedContainer(
                       backgroundColor: AColors.primaryBackground,
-                      child: image.contentType == 'image'
+                      child: image.isImage
                           ? ARoundedImage(
                               imageType: ImageType.network,
                               image: image.url,
@@ -130,14 +130,19 @@ class ImagePopup extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(
-                    width: 300,
-                    child: TextButton(
-                      onPressed: () => MediaController.instance
-                          .removeCloudImageConfirmation(image),
-                      child: const Text(
-                        'Delete Image',
-                        style: TextStyle(color: Colors.red),
+                  Flexible(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: TextButton(
+                          onPressed: () => MediaController.instance
+                              .removeCloudImageConfirmation(image),
+                          child: const Text(
+                            'Delete Image',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
                       ),
                     ),
                   ),

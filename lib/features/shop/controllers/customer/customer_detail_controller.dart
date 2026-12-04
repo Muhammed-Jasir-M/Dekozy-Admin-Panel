@@ -16,12 +16,27 @@ class CustomerDetailController extends GetxController {
   RxList<bool> selectedRows = <bool>[].obs;
   Rx<UserModel> customer = UserModel.empty().obs;
 
-  final addressReppository = Get.put(AddressRepository());
+  final addressRepository = Get.put(AddressRepository());
+  final userRepository = Get.isRegistered<UserRepository>()
+      ? UserRepository.instance
+      : Get.put(UserRepository());
 
   final searchTextController = TextEditingController();
 
   RxList<OrderModel> allCustomerOrders = <OrderModel>[].obs;
-  RxList<OrderModel> filteredCustomerOrers = <OrderModel>[].obs;
+  RxList<OrderModel> filteredCustomerOrders = <OrderModel>[].obs;
+
+  @override
+  void onClose() {
+    searchTextController.dispose();
+    super.onClose();
+  }
+
+  void initCustomer(UserModel user) {
+    customer.value = user;
+    getCustomerOrders();
+    getCustomerAddresses();
+  }
 
   /// Load customer orders
   Future<void> getCustomerOrders() async {
@@ -29,23 +44,23 @@ class CustomerDetailController extends GetxController {
       // Show loader while loading data
       ordersLoading.value = true;
 
-      // Fetch customer orders & addreses
+      // Fetch customer orders
       if (customer.value.id != null && customer.value.id!.isNotEmpty) {
         customer.value.orders =
-            await UserRepository.instance.fetchUserOrders(customer.value.id!);
+            await userRepository.fetchUserOrders(customer.value.id!);
+      } else {
+        customer.value.orders = [];
       }
-      
-      // Update the categories list
+
+      // Update the orders list
       allCustomerOrders.assignAll(customer.value.orders ?? []);
 
-      // Filter featured categories
-      filteredCustomerOrers.assignAll(customer.value.orders ?? []);
+      // Update filtered list
+      filteredCustomerOrders.assignAll(customer.value.orders ?? []);
 
-      // Add all rows as false [Not Selected] & Toggle when required
+      // Add all rows as false [Not Selected]
       selectedRows.assignAll(
-        List.generate(
-            customer.value.orders != null ? customer.value.orders!.length : 0,
-            (index) => false),
+        List.generate(filteredCustomerOrders.length, (index) => false),
       );
     } catch (e) {
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
@@ -60,10 +75,13 @@ class CustomerDetailController extends GetxController {
       // Show loader while loading data
       addressesLoading.value = true;
 
-      // fetch customer orders & addresses
+      // fetch customer addresses
       if (customer.value.id != null && customer.value.id!.isNotEmpty) {
         customer.value.addresses =
-            await addressReppository.fecthUserAddresses(customer.value.id!);
+            await addressRepository.fetchUserAddresses(customer.value.id!);
+        customer.refresh();
+      } else {
+        customer.value.addresses = [];
       }
     } catch (e) {
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());
@@ -74,22 +92,29 @@ class CustomerDetailController extends GetxController {
 
   /// Search query filter
   void searchQuery(String query) {
-    filteredCustomerOrers.assignAll(
-      allCustomerOrders.where(
-        (customer) =>
-            customer.id.toLowerCase().contains(query.toLowerCase()) ||
-            customer.orderDate.toString().contains(query.toLowerCase()),
-      ),
+    final lower = query.trim().toLowerCase();
+    if (lower.isEmpty) {
+      filteredCustomerOrders.assignAll(allCustomerOrders);
+    } else {
+      filteredCustomerOrders.assignAll(
+        allCustomerOrders.where(
+          (order) =>
+              order.id.toLowerCase().contains(lower) ||
+              order.formattedOrderDate.toLowerCase().contains(lower) ||
+              order.status.name.toLowerCase().contains(lower),
+        ),
+      );
+    }
+    selectedRows.assignAll(
+      List.generate(filteredCustomerOrders.length, (index) => false),
     );
-
-    // notify listeners about the change
     update();
   }
 
   /// sorting related code
-  void sortById(int sortColumnIndex, bool ascending) {
+  void sortById(int sortColumnIdx, bool ascending) {
     sortAscending.value = ascending;
-    filteredCustomerOrers.sort(
+    filteredCustomerOrders.sort(
       (a, b) {
         if (ascending) {
           return a.id.toLowerCase().compareTo(b.id.toLowerCase());
@@ -98,7 +123,7 @@ class CustomerDetailController extends GetxController {
         }
       },
     );
-    this.sortColumnIndex.value = sortColumnIndex;
+    sortColumnIndex.value = sortColumnIdx;
 
     update();
   }

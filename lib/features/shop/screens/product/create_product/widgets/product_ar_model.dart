@@ -56,13 +56,15 @@ class ProductArModel extends StatelessWidget {
                             return SizedBox(
                               width: 220,
                               height: 220,
-                              child: ModelViewer(
-                                src: arModelUrl,
-                                alt: 'AR Model',
-                                ar: false,
-                                autoRotate: true,
-                                cameraControls: false,
-                                backgroundColor: AColors.primaryBackground,
+                              child: AbsorbPointer(
+                                child: ModelViewer(
+                                  src: arModelUrl,
+                                  alt: 'AR Model',
+                                  ar: false,
+                                  autoRotate: true,
+                                  cameraControls: false,
+                                  backgroundColor: AColors.primaryBackground,
+                                ),
                               ),
                             );
                           },
@@ -71,13 +73,20 @@ class ProductArModel extends StatelessWidget {
                     ],
                   ),
 
-                  // Add Thumbnail Button
+                  // Add AR Model Button
                   SizedBox(
                     width: 220,
-                    child: OutlinedButton(
-                      onPressed: () => controller.selectArModel(),
-                      child: const Text('Add Ar Model'),
-                    ),
+                    child: Obx(() {
+                      final hasModel =
+                          (controller.selectedArModelUrl.value ?? '')
+                              .isNotEmpty;
+                      return OutlinedButton(
+                        onPressed: () => controller.selectArModel(),
+                        child: Text(
+                          hasModel ? 'Change AR Model' : 'Add AR Model',
+                        ),
+                      );
+                    }),
                   )
                 ],
               ),

@@ -43,13 +43,13 @@ class CartItemModel {
   /// Create a CartItem from a JSON Map
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
     return CartItemModel(
-      productId: json['productId'],
-      title: json['title'],
-      price: json['price']?.toDouble(),
-      image: json['image'],
-      quantity: json['quantity'],
-      variationId: json['variationId'],
-      brandName: json['brandName'],
+      productId: (json['productId'] ?? '').toString(),
+      title: (json['title'] ?? '').toString(),
+      price: (json['price'] as num?)?.toDouble() ?? 0.0,
+      image: json['image']?.toString(),
+      quantity: (json['quantity'] as num?)?.toInt() ?? 0,
+      variationId: (json['variationId'] ?? '').toString(),
+      brandName: json['brandName']?.toString(),
       selectedVariation: json['selectedVariation'] != null
           ? Map<String, String>.from(json['selectedVariation'])
           : null,

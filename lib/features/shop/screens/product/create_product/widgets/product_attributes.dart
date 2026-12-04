@@ -153,22 +153,20 @@ class ProductAttributes extends StatelessWidget {
   ) {
     return ListView.separated(
       shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: controller.productAttributes.length,
       separatorBuilder: (_, __) => const SizedBox(height: ASizes.spaceBtwItems),
       itemBuilder: (_, index) {
+        final attribute = controller.productAttributes[index];
         return Container(
           decoration: BoxDecoration(
             color: AColors.white,
             borderRadius: BorderRadius.circular(ASizes.borderRadiusLg),
           ),
           child: ListTile(
-            title: Text(
-              controller.productAttributes[index].name ?? '',
-            ),
+            title: Text(attribute.name ?? ''),
             subtitle: Text(
-              controller.productAttributes[index].values!
-                  .map((e) => e.trim())
-                  .toString(),
+              attribute.values?.map((e) => e.trim()).join(', ') ?? '',
             ),
             trailing: IconButton(
               onPressed: () => controller.removeAttribute(index, context),

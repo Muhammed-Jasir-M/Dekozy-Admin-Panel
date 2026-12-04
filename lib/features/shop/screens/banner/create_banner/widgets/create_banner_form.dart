@@ -16,9 +16,11 @@ class CreateBannerForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(CreateBannerController());
 
-    return ARoundedContainer(
-      width: 500,
-      padding: const EdgeInsets.all(ASizes.defaultSpace),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 500),
+      child: ARoundedContainer(
+        width: double.infinity,
+        padding: const EdgeInsets.all(ASizes.defaultSpace),
       child: Form(
         key: controller.formKey,
         child: Column(
@@ -102,6 +104,7 @@ class CreateBannerForm extends StatelessWidget {
             const SizedBox(height: ASizes.spaceBtwInputFields * 2),
           ],
         ),
+      ),
       ),
     );
   }

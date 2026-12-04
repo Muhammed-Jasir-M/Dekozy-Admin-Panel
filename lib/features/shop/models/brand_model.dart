@@ -32,60 +32,76 @@ class BrandModel {
   /// Empty Helper Function
   static BrandModel empty() => BrandModel(id: '', name: '', image: '');
 
+  static DateTime? _parseDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
   /// Convert model to Json structure so that you can store data in FireBase
-  toJson() {
+  Map<String, dynamic> toJson() {
     return {
       'Id': id,
       'Name': name,
       'Image': image,
       'CreatedAt': createdAt,
       'IsFeatured': isFeatured,
-      'ProductsCount': productsCount = 0,
-      'UpdatedAt': updatedAt = DateTime.now(),
+      'ProductsCount': productsCount ?? 0,
+      'UpdatedAt': updatedAt ?? DateTime.now(),
     };
   }
 
-  /// Map Json oriented document snapshot from Firebase to BannerModel
+  /// Map Json oriented document snapshot from Firebase to BrandModel
   factory BrandModel.fromSnapshot(
       DocumentSnapshot<Map<String, dynamic>> document) {
     final data = document.data();
 
     if (data != null) {
-      // Map JSON Record to the Model
       return BrandModel(
         id: document.id,
-        name: data['Name'] ?? '',
-        image: data['Image'] ?? '',
-        isFeatured: data['IsFeatured'] ?? false,
-        productsCount: data['ProductsCount'] ?? '',
-        createdAt:
-            data.containsKey('CreatedAt') ? data['CreatedAt']?.toDate() : null,
-        updatedAt:
-            data.containsKey('UpdatedAt') ? data['UpdatedAt']?.toDate() : null,
+        name: (data['Name'] ?? '').toString(),
+        image: (data['Image'] ?? '').toString(),
+        isFeatured: data['IsFeatured'] as bool? ?? false,
+        productsCount: (data['ProductsCount'] as num?)?.toInt() ??
+            int.tryParse((data['ProductsCount'] ?? '').toString()) ??
+            0,
+        createdAt: _parseDate(data['CreatedAt']),
+        updatedAt: _parseDate(data['UpdatedAt']),
       );
     } else {
       return BrandModel.empty();
     }
   }
 
-  /// Map Json oriented document snapshot from Firebase to BannerModel
+  /// Map Json oriented map from Firebase to BrandModel
   factory BrandModel.fromJson(Map<String, dynamic> document) {
     final data = document;
-    
+
     if (data.isNotEmpty) {
       return BrandModel(
-        id: data['Id'] ?? '',
-        name: data['Name'] ?? '',
-        image: data['Image'] ?? '',
-        isFeatured: data['IsFeatured'] ?? false,
-        productsCount: int.parse((data['ProductsCount'] ?? 0).toString()),
-        createdAt:
-            data.containsKey('CreatedAt') ? data['CreatedAt']?.toDate() : null,
-        updatedAt:
-            data.containsKey('UpdatedAt') ? data['UpdatedAt']?.toDate() : null,
+        id: (data['Id'] ?? '').toString(),
+        name: (data['Name'] ?? '').toString(),
+        image: (data['Image'] ?? '').toString(),
+        isFeatured: data['IsFeatured'] as bool? ?? false,
+        productsCount: (data['ProductsCount'] as num?)?.toInt() ??
+            int.tryParse((data['ProductsCount'] ?? '').toString()) ??
+            0,
+        createdAt: _parseDate(data['CreatedAt']),
+        updatedAt: _parseDate(data['UpdatedAt']),
       );
     } else {
       return BrandModel.empty();
     }
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! BrandModel) return false;
+    return id.isNotEmpty && id == other.id;
+  }
+
+  @override
+  int get hashCode => id.isNotEmpty ? id.hashCode : super.hashCode;
 }

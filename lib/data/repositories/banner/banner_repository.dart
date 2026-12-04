@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:aura_kart_admin_panel/features/shop/models/banner_model.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/format_exceptions.dart';
@@ -22,11 +20,9 @@ class BannerRepository extends GetxController {
           snapshot.docs.map((e) => BannerModel.fromSnapshot(e)).toList();
       return result;
     } on FirebaseException catch (e) {
-      throw e.message!;
-    } on SocketException catch (e) {
-      throw e.message;
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
-      throw e.message!;
+      throw APlatformException(e.code).message;
     } catch (e) {
       throw 'Something went wrong!. Please try again';
     }

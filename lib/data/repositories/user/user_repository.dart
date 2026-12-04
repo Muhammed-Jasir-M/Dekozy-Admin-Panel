@@ -1,11 +1,10 @@
 import 'package:aura_kart_admin_panel/data/repositories/authentication/authentication_repository.dart';
 import 'package:aura_kart_admin_panel/features/personalisation/models/user_model.dart';
 import 'package:aura_kart_admin_panel/features/shop/models/order_model.dart';
-import 'package:aura_kart_admin_panel/utils/exceptions/firebase_auth_exceptions.dart';
+import 'package:aura_kart_admin_panel/utils/exceptions/firebase_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/format_exceptions.dart';
 import 'package:aura_kart_admin_panel/utils/exceptions/platform_exceptions.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
@@ -18,8 +17,8 @@ class UserRepository extends GetxController {
   Future<void> createUser(UserModel user) async {
     try {
       await _db.collection('Users').doc(user.id).set(user.toJson());
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -32,18 +31,18 @@ class UserRepository extends GetxController {
   /// Function to fetch admin details based on user ID
   Future<UserModel> fetchAdminDetails() async {
     try {
-      final documentSnapshot = await _db
-          .collection('Users')
-          .doc(AuthenticationRepository.instance.authUser!.uid)
-          .get();
+      final uid = AuthenticationRepository.instance.authUser?.uid;
+      if (uid == null) return UserModel.empty();
+
+      final documentSnapshot = await _db.collection('Users').doc(uid).get();
 
       if (documentSnapshot.exists) {
         return UserModel.fromSnapshot(documentSnapshot);
       } else {
         return UserModel.empty();
       }
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -53,7 +52,7 @@ class UserRepository extends GetxController {
     }
   }
 
-  // Funtion to fetch user details on userid
+  // Function to fetch all users
   Future<List<UserModel>> getAllUsers() async {
     try {
       final querySnapshot =
@@ -62,8 +61,8 @@ class UserRepository extends GetxController {
           .map((doc) => UserModel.fromSnapshot(doc))
           .toList();
       return result;
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -76,14 +75,15 @@ class UserRepository extends GetxController {
   // Function to fetch user details based on userId
   Future<UserModel> fetchUserDetails(String id) async {
     try {
+      if (id.isEmpty) return UserModel.empty();
       final documentSnapshot = await _db.collection("Users").doc(id).get();
       if (documentSnapshot.exists) {
         return UserModel.fromSnapshot(documentSnapshot);
       } else {
         return UserModel.empty();
       }
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -93,7 +93,7 @@ class UserRepository extends GetxController {
     }
   }
 
-  /// Fucntion to fetch user orders based on Id of user
+  /// Function to fetch user orders based on Id of user
   Future<List<OrderModel>> fetchUserOrders(String userId) async {
     try {
       final documentSnapshot = await _db
@@ -103,8 +103,8 @@ class UserRepository extends GetxController {
       return documentSnapshot.docs
           .map((doc) => OrderModel.fromSnapshot(doc))
           .toList();
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -114,15 +114,15 @@ class UserRepository extends GetxController {
     }
   }
 
-  /// Funtion to update user data in firestore
+  /// Function to update user data in firestore
   Future<void> updateUserDetails(UserModel updateUser) async {
     try {
       await _db
           .collection("Users")
           .doc(updateUser.id)
           .update(updateUser.toJson());
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -132,15 +132,15 @@ class UserRepository extends GetxController {
     }
   }
 
-  /// Update any fields in specific users collectoin
+  /// Update any fields in specific users collection
   Future<void> updateSingleField(Map<String, dynamic> json) async {
     try {
-      await _db
-          .collection("Users")
-          .doc(AuthenticationRepository.instance.authUser!.uid)
-          .update(json);
-    } on FirebaseAuthException catch (e) {
-      throw AFirebaseAuthException(e.code).message;
+      final uid = AuthenticationRepository.instance.authUser?.uid;
+      if (uid == null) throw 'User is not authenticated.';
+
+      await _db.collection("Users").doc(uid).update(json);
+    } on FirebaseException catch (e) {
+      throw AFirebaseException(e.code).message;
     } on FormatException catch (_) {
       throw const AFormatException();
     } on PlatformException catch (e) {
@@ -155,9 +155,9 @@ class UserRepository extends GetxController {
     try {
       await _db.collection("Users").doc(id).delete();
     } on FirebaseException catch (e) {
-      throw e.message!;
+      throw AFirebaseException(e.code).message;
     } on PlatformException catch (e) {
-      throw e.message!;
+      throw APlatformException(e.code).message;
     } catch (e) {
       throw 'Something went wrong!. Please try again';
     }

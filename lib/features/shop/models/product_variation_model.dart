@@ -49,16 +49,24 @@ class ProductVariationModel {
     if (data.isEmpty) return ProductVariationModel.empty();
 
     return ProductVariationModel(
-      id: data['Id'] ?? '',
-      price: double.parse((data['Price'] ?? 0.0).toString()),
-      sku: data['SKU'] ?? '',
-      description: data['Description'] ?? '',
-      stock: data['Stock'] ?? 0,
-      soldQuantity:
-          data.containsKey('SoldQuantity') ? data['SoldQuantity'] ?? 0 : 0,
-      salePrice: double.parse((data['SalePrice'] ?? 0.0).toString()),
-      image: data['Image'] ?? '',
-      attributeValues: Map<String, String>.from(data['AttributeValues']),
+      id: data['Id']?.toString() ?? '',
+      price: (data['Price'] as num?)?.toDouble() ??
+          double.tryParse((data['Price'] ?? 0.0).toString()) ??
+          0.0,
+      sku: data['SKU']?.toString() ?? '',
+      description: data['Description']?.toString() ?? '',
+      stock: (data['Stock'] as num?)?.toInt() ?? 0,
+      soldQuantity: (data['SoldQuantity'] as num?)?.toInt() ?? 0,
+      salePrice: (data['SalePrice'] as num?)?.toDouble() ??
+          double.tryParse((data['SalePrice'] ?? 0.0).toString()) ??
+          0.0,
+      image: data['Image']?.toString() ?? '',
+      attributeValues: data['AttributeValues'] is Map
+          ? Map<String, String>.from(
+              (data['AttributeValues'] as Map)
+                  .map((k, v) => MapEntry(k.toString(), v.toString())),
+            )
+          : {},
     );
   }
 }

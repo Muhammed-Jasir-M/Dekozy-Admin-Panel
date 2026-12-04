@@ -24,7 +24,7 @@ class CustomersMobileScreen extends StatelessWidget {
             children: [
               // BreadCrumbs
               ABreadcrumbsWithHeading(
-                  heading: 'Customer', breadcrumbItems: ['Customers']),
+                  heading: 'Customers', breadcrumbItems: ['Customers']),
               SizedBox(height: ASizes.spaceBtwItems),
 
               ARoundedContainer(

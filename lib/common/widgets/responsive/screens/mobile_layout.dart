@@ -2,11 +2,16 @@ import 'package:aura_kart_admin_panel/common/widgets/layouts/headers/headers.dar
 import 'package:aura_kart_admin_panel/common/widgets/layouts/sidebars/sidebar.dart';
 import 'package:flutter/material.dart';
 
-class MobileLayout extends StatelessWidget {
-  MobileLayout({super.key, this.body});
+class MobileLayout extends StatefulWidget {
+  const MobileLayout({super.key, this.body});
 
   final Widget? body;
-  
+
+  @override
+  State<MobileLayout> createState() => _MobileLayoutState();
+}
+
+class _MobileLayoutState extends State<MobileLayout> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
 
   @override
@@ -15,7 +20,7 @@ class MobileLayout extends StatelessWidget {
       key: scaffoldKey,
       drawer: const ASidebar(),
       appBar: AHeader(scaffoldKey: scaffoldKey),
-      body: body ?? Container(),
+      body: widget.body ?? const SizedBox(),
     );
   }
 }

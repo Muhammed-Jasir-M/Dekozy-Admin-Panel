@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:get/get.dart';
 
+import '../../../../utils/logging/logger.dart';
 import '../../../../utils/popups/loaders.dart';
 import '../../models/image_model.dart';
 
@@ -72,15 +73,20 @@ class MediaUploader extends StatelessWidget {
                                   final filename = await controller
                                       .dropzoneController
                                       .getFilename(file);
-                                  final mimeType = await controller
+                                  final rawMimeType = await controller
                                       .dropzoneController
                                       .getFileMIME(file);
+                                  final mimeType = controller.resolveMimeType(
+                                      rawMimeType, filename);
 
                                   final image = ImageModel(
                                     url: '',
                                     folder: '',
                                     filename: filename,
-                                    contentType: mimeType,
+                                    contentType: mimeType.startsWith('image/')
+                                        ? 'image'
+                                        : 'raw',
+                                    mimeType: mimeType,
                                     localImageToDisplay:
                                         Uint8List.fromList(bytes),
                                   );
@@ -88,14 +94,16 @@ class MediaUploader extends StatelessWidget {
                                   controller.selectedImagesToUpload.add(image);
                                 }
                               },
-                              onError: (ev) => print('Zone error: $ev'),
-                              onLoaded: () => print('Zone Loaded'),
-                              onHover: () => print('Zone hovered'),
-                              onLeave: () => print('Zone left'),
-                              onDropInvalid: (ev) =>
-                                  print('Zone invalid MIME : $ev'),
-                              onDropFiles: (files) =>
-                                  print('Zone drop multiple files: $files'),
+                              onError: (ev) =>
+                                  ALoggerHelper.error('Zone error: $ev'),
+                              onLoaded: () =>
+                                  ALoggerHelper.debug('Zone Loaded'),
+                              onHover: () {},
+                              onLeave: () {},
+                              onDropInvalid: (ev) => ALoggerHelper.warning(
+                                  'Zone invalid MIME: $ev'),
+                              onDropFiles: (files) => ALoggerHelper.debug(
+                                  'Zone drop multiple files: ${files?.length ?? 0}'),
                             ),
 
                             // Drop Zone Content
@@ -131,11 +139,15 @@ class MediaUploader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: ASizes.spaceBtwItems,
+                          runSpacing: ASizes.spaceBtwItems,
                           children: [
                             /// Folders Dropdown
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   'Select Folder',
@@ -147,6 +159,7 @@ class MediaUploader extends StatelessWidget {
                                   onChanged: (MediaCategory? newValue) {
                                     if (newValue != null) {
                                       controller.selectedPath.value = newValue;
+                                      controller.getMediaImages();
                                     }
                                   },
                                 ),
@@ -155,6 +168,7 @@ class MediaUploader extends StatelessWidget {
 
                             /// Upload & Remove All buttons
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 TextButton(
                                   onPressed: () =>
@@ -185,7 +199,7 @@ class MediaUploader extends StatelessWidget {
                           runSpacing: ASizes.spaceBtwItems / 2,
                           children: controller.selectedImagesToUpload.map(
                             (element) {
-                              if (element.contentType!.startsWith('image/')) {
+                              if (element.isImage) {
                                 return ARoundedImage(
                                   width: 90,
                                   height: 90,

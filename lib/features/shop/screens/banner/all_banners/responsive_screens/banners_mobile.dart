@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 
 import '../../../../../../common/widgets/breadcrumbs/breadcrumb_with_heading.dart';
 import '../../../../../../common/widgets/containers/rounded_container.dart';
-import '../../../../../../common/widgets/data_table/table_header.dart';
 import '../../../../../../routes/routes.dart';
 import '../../../../../../utils/constants/sizes.dart';
 import '../table/datatable.dart';
@@ -52,17 +51,8 @@ class BannersMobileScreen extends StatelessWidget {
                     return const ALoaderAnimation();
                   }
 
-                  return ARoundedContainer(
-                    child: Column(
-                      children: [
-                        // Table Header
-                        ATableHeader(searchEnabled: false, showLeftWidget: false),
-                        const SizedBox(height: ASizes.spaceBtwItems),
-
-                        // Table
-                        const BannersTable(),
-                      ],
-                    ),
+                  return const ARoundedContainer(
+                    child: BannersTable(),
                   );
                 },
               ),

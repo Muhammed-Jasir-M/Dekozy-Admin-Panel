@@ -17,8 +17,8 @@ import 'package:model_viewer_plus/model_viewer_plus.dart';
 
 import '../../../../utils/constants/image_strings.dart';
 
-class MediaContent extends StatelessWidget {
-  MediaContent({
+class MediaContent extends StatefulWidget {
+  const MediaContent({
     super.key,
     required this.allowSelection,
     required this.allowMultipleSelection,
@@ -29,13 +29,43 @@ class MediaContent extends StatelessWidget {
   final bool allowSelection;
   final bool allowMultipleSelection;
   final List<String>? alreadySelectedUrls;
-  final List<ImageModel> selectedImages = [];
   final Function(List<ImageModel> selectedImages)? onImagesSelected;
+
+  @override
+  State<MediaContent> createState() => _MediaContentState();
+}
+
+class _MediaContentState extends State<MediaContent> {
+  final List<ImageModel> selectedImages = [];
+  MediaCategory? _initializedForCategory;
+
+  void _syncInitialSelection(
+      List<ImageModel> images, MediaCategory currentCategory) {
+    if (_initializedForCategory == currentCategory) return;
+
+    if (widget.alreadySelectedUrls != null &&
+        widget.alreadySelectedUrls!.isNotEmpty) {
+      final selectedUrlsSet = Set<String>.from(widget.alreadySelectedUrls!);
+      for (var image in images) {
+        final shouldSelect = selectedUrlsSet.contains(image.url);
+        image.isSelected.value = shouldSelect;
+        if (shouldSelect && !selectedImages.contains(image)) {
+          selectedImages.add(image);
+        }
+      }
+    } else {
+      for (var image in images) {
+        image.isSelected.value = selectedImages.contains(image);
+      }
+    }
+    if (images.isNotEmpty) {
+      _initializedForCategory = currentCategory;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = MediaController.instance;
-    bool loadedPreviousSelection = false;
 
     return ARoundedContainer(
       child: Column(
@@ -63,9 +93,9 @@ class MediaContent extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (allowSelection)
+                    if (widget.allowSelection)
                       const SizedBox(height: ASizes.spaceBtwItems),
-                    if (allowSelection) buildAddSelectedImagesButton(),
+                    if (widget.allowSelection) buildAddSelectedImagesButton(),
                   ],
                 )
               : Row(
@@ -88,41 +118,19 @@ class MediaContent extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (allowSelection) buildAddSelectedImagesButton(),
+                    if (widget.allowSelection) buildAddSelectedImagesButton(),
                   ],
                 ),
-          SizedBox(height: ASizes.spaceBtwSections),
+          const SizedBox(height: ASizes.spaceBtwSections),
 
           // Show Media
           Obx(
             () {
               // Get Selected Folder Images
+              final currentCategory = controller.selectedPath.value;
               List<ImageModel> images = _getSelectedFolderImages(controller);
 
-              // Load Selected Images from the already Selected Images only once otherwise
-              // on Obx() rebuild UI first images will be selected then will auto unCheck.
-              if (!loadedPreviousSelection) {
-                if (alreadySelectedUrls != null &&
-                    alreadySelectedUrls!.isNotEmpty) {
-                  // Convert alreadySelectedUrls to a set for faster lookup
-                  final selectedUrlsSet =
-                      Set<String>.from(alreadySelectedUrls!);
-
-                  for (var image in images) {
-                    image.isSelected.value =
-                        selectedUrlsSet.contains(image.url);
-                    if (image.isSelected.value) {
-                      selectedImages.add(image);
-                    }
-                  }
-                } else {
-                  // If alreadySelectedUrls is null or empty, set all images to not selected
-                  for (var image in images) {
-                    image.isSelected.value = false;
-                  }
-                }
-                loadedPreviousSelection = true;
-              }
+              _syncInitialSelection(images, currentCategory);
 
               // Loader
               if (controller.loading.value && images.isEmpty) {
@@ -149,9 +157,9 @@ class MediaContent extends StatelessWidget {
                               height: 180,
                               child: Column(
                                 children: [
-                                  allowSelection
+                                  widget.allowSelection
                                       ? _buildListWithCheckBox(image)
-                                      : image.contentType == 'image'
+                                      : image.isImage
                                           ? _buildSimpleList(image)
                                           : _buildSimpleArList(image),
                                   Expanded(
@@ -262,13 +270,15 @@ class MediaContent extends StatelessWidget {
     return SizedBox(
       width: 140,
       height: 140,
-      child: ModelViewer(
-        src: image.url,
-        alt: image.filename,
-        ar: false,
-        autoRotate: true,
-        cameraControls: false,
-        backgroundColor: AColors.primaryBackground,
+      child: AbsorbPointer(
+        child: ModelViewer(
+          src: image.url,
+          alt: image.filename,
+          ar: false,
+          autoRotate: true,
+          cameraControls: false,
+          backgroundColor: AColors.primaryBackground,
+        ),
       ),
     );
   }
@@ -277,7 +287,7 @@ class MediaContent extends StatelessWidget {
     return Stack(
       children: [
         // 3D Model or Image
-        image.contentType == 'image'
+        image.isImage
             ? ARoundedImage(
                 width: 140,
                 height: 140,
@@ -290,13 +300,15 @@ class MediaContent extends StatelessWidget {
             : SizedBox(
                 width: 140,
                 height: 140,
-                child: ModelViewer(
-                  src: image.url,
-                  alt: image.filename,
-                  ar: false,
-                  autoRotate: true,
-                  cameraControls: false,
-                  backgroundColor: AColors.primaryBackground,
+                child: AbsorbPointer(
+                  child: ModelViewer(
+                    src: image.url,
+                    alt: image.filename,
+                    ar: false,
+                    autoRotate: true,
+                    cameraControls: false,
+                    backgroundColor: AColors.primaryBackground,
+                  ),
                 ),
               ),
         Positioned(
@@ -310,7 +322,7 @@ class MediaContent extends StatelessWidget {
                   image.isSelected.value = selected;
 
                   if (selected) {
-                    if (!allowMultipleSelection) {
+                    if (!widget.allowMultipleSelection) {
                       // If multiple selection is not allowed, uncheck other checkboxes
                       for (var otherImage in selectedImages) {
                         if (otherImage != image) {

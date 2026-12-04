@@ -16,7 +16,6 @@ class CustomerOrders extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = CustomerDetailController.instance;
-    controller.getCustomerOrders();
 
     return Obx(
       () {
@@ -45,9 +44,9 @@ class CustomerOrders extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(text: 'Total Spent'),
+                        const TextSpan(text: 'Total Spent '),
                         TextSpan(
-                          text: '\u{20B9}${totalAmount.toString()}',
+                          text: '\u{20B9}${totalAmount.toStringAsFixed(2)}',
                           style: Theme.of(context)
                               .textTheme
                               .bodyLarge!
@@ -55,7 +54,7 @@ class CustomerOrders extends StatelessWidget {
                         ),
                         TextSpan(
                           text:
-                              ' on  ${controller.allCustomerOrders.length} Orders',
+                              ' on ${controller.allCustomerOrders.length} Orders',
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                       ],

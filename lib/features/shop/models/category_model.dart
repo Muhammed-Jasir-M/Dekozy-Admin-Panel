@@ -27,6 +27,13 @@ class CategoryModel {
   static CategoryModel empty() =>
       CategoryModel(id: '', image: '', name: '', isFeatured: false);
 
+  static DateTime? _parseDate(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    return null;
+  }
+
   /// Convert Model to Json structure so that you can store data in Firebase
   Map<String, dynamic> toJson() {
     return {
@@ -35,27 +42,36 @@ class CategoryModel {
       'ParentId': parentId,
       'IsFeatured': isFeatured,
       'CreatedAt': createdAt,
-      'UpdatedAt': updatedAt = DateTime.now(),
+      'UpdatedAt': updatedAt ?? DateTime.now(),
     };
   }
 
-  /// Map Json oriented document snapshot from Firebase to Usermodel
+  /// Map Json oriented document snapshot from Firebase to CategoryModel
   factory CategoryModel.fromSnapshot(
       DocumentSnapshot<Map<String, dynamic>> document) {
     final data = document.data();
     if (data != null) {
-      // Map Json Record to Model
       return CategoryModel(
         id: document.id,
-        name: data['Name'] ?? '',
-        image: data['Image'] ?? '',
-        parentId: data['ParentId'] ?? '',
-        isFeatured: data['IsFeatured'] ?? false,
-        createdAt: data.containsKey('CreatedAt') ? data['CreatedAt']?.toDate() : null,
-        updatedAt: data.containsKey('UpdatedAt') ? data['UpdatedAt']?.toDate() : null,
+        name: (data['Name'] ?? '').toString(),
+        image: (data['Image'] ?? '').toString(),
+        parentId: (data['ParentId'] ?? '').toString(),
+        isFeatured: data['IsFeatured'] as bool? ?? false,
+        createdAt: _parseDate(data['CreatedAt']),
+        updatedAt: _parseDate(data['UpdatedAt']),
       );
     } else {
       return CategoryModel.empty();
     }
   }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! CategoryModel) return false;
+    return id.isNotEmpty && id == other.id;
+  }
+
+  @override
+  int get hashCode => id.isNotEmpty ? id.hashCode : super.hashCode;
 }

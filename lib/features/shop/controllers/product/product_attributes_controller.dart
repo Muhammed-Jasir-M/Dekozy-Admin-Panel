@@ -16,6 +16,13 @@ class ProductAttributesController extends GetxController {
   final RxList<ProductAttributeModel> productAttributes =
       <ProductAttributeModel>[].obs;
 
+  @override
+  void onClose() {
+    attributeName.dispose();
+    attributes.dispose();
+    super.onClose();
+  }
+
   // Function to add a new attribute
   void addNewAttribute() {
     // Form Validation
@@ -23,11 +30,20 @@ class ProductAttributesController extends GetxController {
       return;
     }
 
+    final parsedValues = attributes.text
+        .trim()
+        .split('|')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    if (parsedValues.isEmpty) return;
+
     // Add Attributes to the List of Attributes
     productAttributes.add(
       ProductAttributeModel(
         name: attributeName.text.trim(),
-        values: attributes.text.trim().split('|').toList(),
+        values: parsedValues,
       ),
     );
 
